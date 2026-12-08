@@ -1,0 +1,1432 @@
+<title>Peta Belajar SQL</title>
+<meta name="claude:search" content="Peta belajar SQL berbahasa Indonesia dari pemula sampai mahir: enam tingkat berurutan, daftar centang keterampilan, contoh query tiap tingkat, sepuluh jebakan mahal, rencana 16 minggu, empat proyek portofolio, dan sekitar seratus sumber pilihan berisi latihan interaktif, kursus, dokumentasi, blog, newsletter, kanal YouTube, buku, dataset termasuk data Indonesia, sertifikasi, dan komunitas. Halaman juga punya penghitung kemajuan yang tersimpan di peramban sendiri.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+/* ==========================================================================
+   Peta Belajar SQL
+   Layout : satu kolom baca; bilah lengket berisi penghitung; blok kode =
+            panel editor gelap; daftar sumber = kartu seperti rekaman hasil
+            query (kiri: sumber, kanan: keterangan).
+   Palet  : netral abu-biru (bias ke aksen teal), aksen kuning-oker seperti
+            penanda sintaksis di editor kode, plus empat warna tingkat.
+   ========================================================================== */
+:root{
+  --bg:#F4F6F7;
+  --surface:#FFFFFF;
+  --surface-2:#E8EEF1;
+  --fg:#111A1F;
+  --muted:#57666F;
+  --line:#D3DBDF;
+  --line-strong:#B3C0C6;
+  --accent:#8F5406;
+  --accent-soft:#F6E7CE;
+  --cool:#0E5A66;
+  --cool-soft:#DBEAEC;
+  --ok:#14603E;
+  --ok-soft:#DAEDE1;
+  --warn:#83560A;
+  --warn-soft:#F5E9D3;
+  --bad:#99291F;
+  --bad-soft:#F6E2DF;
+  --code-bg:#0F191F;
+  --code-band:#19242B;
+  --code-fg:#D8E3E9;
+  --code-kw:#F0AC4E;
+  --code-st:#8ACEA4;
+  --code-cm:#7A8E9A;
+  --shadow:0 1px 2px rgba(15,25,31,.06), 0 6px 18px -12px rgba(15,25,31,.28);
+
+  --display:"IBM Plex Sans Condensed", ui-sans-serif, system-ui, sans-serif;
+  --body:"IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --step--1:0.82rem;
+  --step-0:1rem;
+  --step-1:1.2rem;
+  --step-2:1.5rem;
+  --step-3:2rem;
+  --step-4:2.6rem;
+  --maxw:73rem;
+  --readw:44rem;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1418;
+    --surface:#131D23;
+    --surface-2:#1A262D;
+    --fg:#E4EBEF;
+    --muted:#9AAAAF;
+    --line:#26353D;
+    --line-strong:#3A4C55;
+    --accent:#E5A648;
+    --accent-soft:#38290F;
+    --cool:#6FC3CF;
+    --cool-soft:#10333A;
+    --ok:#79C79C;
+    --ok-soft:#12301F;
+    --warn:#E0B45F;
+    --warn-soft:#33270E;
+    --bad:#E98878;
+    --bad-soft:#381A16;
+    --code-bg:#0A1216;
+    --code-band:#16222A;
+    --code-fg:#D8E3E9;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 22px -14px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1418;
+  --surface:#131D23;
+  --surface-2:#1A262D;
+  --fg:#E4EBEF;
+  --muted:#9AAAAF;
+  --line:#26353D;
+  --line-strong:#3A4C55;
+  --accent:#E5A648;
+  --accent-soft:#38290F;
+  --cool:#6FC3CF;
+  --cool-soft:#10333A;
+  --ok:#79C79C;
+  --ok-soft:#12301F;
+  --warn:#E0B45F;
+  --warn-soft:#33270E;
+  --bad:#E98878;
+  --bad-soft:#381A16;
+  --code-bg:#0A1216;
+  --code-band:#16222A;
+  --code-fg:#D8E3E9;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 22px -14px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--body);
+  font-size:var(--step-0);
+  line-height:1.62;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0;letter-spacing:-0.01em}
+p{margin:0}
+a{color:var(--cool);text-underline-offset:2px;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;border-radius:3px;
+}
+code,kbd{font-family:var(--mono);font-size:.9em}
+.wrap{max-width:var(--maxw);margin-inline:auto}
+.read{max-width:var(--readw)}
+.skip{position:absolute;left:-9999px}
+.skip:focus{position:static;display:inline-block;margin:8px 0}
+
+/* ---------- bilah lengket ---------- */
+body::before{
+  content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);
+  z-index:10;background:var(--surface);
+}
+.topbar{
+  position:sticky;top:env(safe-area-inset-top, 0px);z-index:20;
+  background:var(--surface);border-bottom:1px solid var(--line);
+  margin-inline:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding-inline:max(16px, env(safe-area-inset-left, 0px));
+}
+.topbar-in{
+  max-width:var(--maxw);margin-inline:auto;
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;
+  padding-block:10px;
+}
+.brand{font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.01em}
+.brand span{color:var(--accent)}
+.topbar nav{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--step--1);margin-inline-start:auto}
+.topbar nav a{color:var(--muted);text-decoration:none;font-weight:500}
+.topbar nav a:hover{color:var(--fg);text-decoration:underline}
+.prog{display:flex;align-items:center;gap:10px;font-size:var(--step--1);font-family:var(--mono)}
+.prog-track{width:110px;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;width:0%;background:var(--accent);transition:width .2s ease}
+.prog-num{font-variant-numeric:tabular-nums;color:var(--muted)}
+
+/* ---------- judul halaman ---------- */
+.hero{padding-block:34px 26px;border-bottom:1px solid var(--line)}
+.kicker{
+  font-family:var(--mono);font-size:var(--step--1);text-transform:uppercase;
+  letter-spacing:.14em;color:var(--accent);margin-bottom:14px;
+}
+.hero h1{font-size:clamp(2rem, 6vw, var(--step-4));max-width:24ch}
+.hero .lede{margin-top:14px;max-width:52ch;color:var(--muted);font-size:1.06rem}
+.hero .meta{
+  margin-top:22px;display:flex;flex-wrap:wrap;gap:8px 10px;
+}
+.tag{
+  font-family:var(--mono);font-size:.74rem;letter-spacing:.04em;
+  border:1px solid var(--line-strong);color:var(--muted);
+  padding:3px 9px;border-radius:3px;background:var(--surface);
+}
+
+/* ---------- bagian ---------- */
+section{padding-block:38px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.eyebrow{
+  font-family:var(--mono);font-size:var(--step--1);letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:8px;
+}
+section h2{font-size:var(--step-3)}
+section h3{font-size:var(--step-1);margin-top:26px}
+section h4{font-size:1.02rem;margin-top:20px}
+.head{margin-bottom:20px}
+.head p{margin-top:10px;color:var(--muted);max-width:56ch}
+.flow > * + *{margin-top:14px}
+.note{
+  border-left:3px solid var(--accent);background:var(--accent-soft);
+  padding:12px 14px;border-radius:0 4px 4px 0;font-size:.95rem;
+}
+.note strong{font-family:var(--display);font-size:1rem}
+.grid{display:grid;gap:16px}
+@media (min-width:44rem){
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.min0{min-width:0}
+/* ---------- kartu tingkat ---------- */
+.level{
+  background:var(--surface);border:1px solid var(--line);border-radius:6px;
+  overflow:hidden;display:flex;flex-direction:column;
+}
+.level-top{
+  display:flex;align-items:baseline;gap:10px;padding:14px 16px 12px;
+  border-bottom:1px solid var(--line);
+}
+.level-no{
+  font-family:var(--mono);font-size:1.5rem;font-weight:500;line-height:1;
+  color:var(--accent);font-variant-numeric:tabular-nums;
+}
+.level-name{font-family:var(--display);font-weight:700;font-size:1.12rem}
+.level-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.level-body p{color:var(--muted);font-size:.94rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  font-size:.74rem;font-family:var(--mono);padding:2px 7px;border-radius:3px;
+  background:var(--surface-2);color:var(--muted);border:1px solid transparent;
+}
+.chip.lv1{background:var(--ok-soft);color:var(--ok)}
+.chip.lv2{background:var(--cool-soft);color:var(--cool)}
+.chip.lv3{background:var(--accent-soft);color:var(--accent)}
+.chip.lv4{background:var(--bad-soft);color:var(--bad)}
+.you::before{content:"» ";color:var(--accent)}
+.you{font-size:.9rem;color:var(--fg)}
+
+/* ---------- blok kode ---------- */
+.code{
+  background:var(--code-bg);border-radius:5px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.07);
+}
+.code-head{
+  display:flex;justify-content:space-between;gap:12px;align-items:baseline;
+  padding:8px 13px;background:var(--code-band);
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--code-cm);
+}
+.code-head b{color:var(--code-kw);font-weight:500;letter-spacing:.02em;text-transform:none;font-size:.78rem}
+.code pre{margin:0;padding:13px;overflow-x:auto}
+.code code{
+  font-size:.82rem;line-height:1.65;color:var(--code-fg);white-space:pre;
+  display:block;
+}
+.kw{color:var(--code-kw)}
+.st{color:var(--code-st)}
+.cm{color:var(--code-cm)}
+.code-caption{
+  font-size:.84rem;color:var(--muted);margin-top:8px;
+}
+.fileslist{font-size:.86rem;color:var(--muted);font-family:var(--mono)}
+.fileslist code{color:var(--fg)}
+
+/* ---------- centang ---------- */
+.checkgroup{margin-top:22px}
+.checkgroup > h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.checkgroup h3 .badge{
+  font-family:var(--mono);font-size:.72rem;padding:2px 7px;border-radius:3px;
+  background:var(--surface-2);color:var(--muted);font-weight:400;
+}
+.checklist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:2px}
+@media (min-width:50rem){.checklist{grid-template-columns:1fr 1fr;column-gap:26px}}
+.checklist li{border-bottom:1px dashed var(--line)}
+.checklist label{
+  display:flex;gap:10px;align-items:flex-start;padding:7px 2px;cursor:pointer;
+  font-size:.94rem;line-height:1.45;
+}
+.checklist input{
+  appearance:none;-webkit-appearance:none;flex:0 0 auto;width:17px;height:17px;
+  margin-top:2px;border:1px solid var(--line-strong);border-radius:3px;
+  background:var(--surface);cursor:pointer;position:relative;
+}
+.checklist input:checked{background:var(--ok);border-color:var(--ok)}
+.checklist input:checked::after{
+  content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg);
+}
+.checklist input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+
+/* ---------- tabel jebakan ---------- */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.92rem}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{
+  font-family:var(--display);font-size:.82rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted);background:var(--surface-2);
+  position:sticky;top:0;
+}
+tbody tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;width:22%}
+td .quote{font-family:var(--mono);font-size:.8rem;color:var(--muted);display:block;margin-top:5px}
+.sev{
+  display:inline-block;font-family:var(--mono);font-size:.7rem;padding:2px 6px;
+  border-radius:3px;text-transform:uppercase;letter-spacing:.06em;
+}
+.sev.hi{background:var(--bad-soft);color:var(--bad)}
+.sev.mid{background:var(--warn-soft);color:var(--warn)}
+
+/* ---------- rencana 16 minggu ---------- */
+.weeks{display:grid;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+@media (min-width:44rem){.weeks{grid-template-columns:1fr 1fr}}
+.week{
+  display:grid;grid-template-columns:4.2rem 1fr;gap:0 14px;
+  padding:13px 15px;border-bottom:1px solid var(--line);
+}
+@media (min-width:44rem){
+  .week{border-right:1px solid var(--line)}
+  .week:nth-child(2n){border-right:0}
+  .week:nth-last-child(-n+2){border-bottom:0}
+}
+.week .wk{
+  font-family:var(--mono);font-size:.78rem;color:var(--accent);
+  letter-spacing:.06em;padding-top:2px;
+}
+.week h4{font-size:1rem;margin:0}
+.week p{font-size:.9rem;color:var(--muted);margin-top:4px}
+.week .out{
+  font-size:.82rem;margin-top:6px;color:var(--fg);
+}
+.week .out::before{content:"hasil: ";font-family:var(--mono);color:var(--cool);font-size:.78rem}
+
+/* ---------- proyek ---------- */
+.proj{
+  background:var(--surface);border:1px solid var(--line);border-radius:6px;
+  padding:16px;display:flex;flex-direction:column;gap:10px;
+}
+.proj h4{font-size:1.02rem;margin:0}
+.proj p{font-size:.9rem;color:var(--muted)}
+.proj ul{margin:0;padding-left:18px;font-size:.88rem;color:var(--muted)}
+.proj li{margin-bottom:3px}
+.proj .stack{
+  margin-top:auto;padding-top:8px;font-family:var(--mono);font-size:.74rem;
+  color:var(--cool);border-top:1px solid var(--line);
+}
+
+/* ---------- direktori sumber ---------- */
+.tabs{
+  display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;
+}
+.tab{
+  font-family:var(--body);font-size:.86rem;font-weight:500;
+  border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);
+  padding:6px 12px;border-radius:99px;cursor:pointer;
+}
+.tab:hover{color:var(--fg);border-color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.panel[hidden]{display:none}
+.panel h3{
+  font-size:var(--step-1);margin-top:0;padding-bottom:8px;
+  border-bottom:1px solid var(--line);
+}
+.panel h3 + p{margin-top:8px;color:var(--muted);font-size:.92rem;max-width:56ch}
+.recs{display:grid;gap:10px;margin-top:16px}
+@media (min-width:52rem){.recs{grid-template-columns:1fr 1fr;column-gap:26px}}
+.rec{
+  display:grid;grid-template-columns:1fr;gap:3px;
+  padding:10px 12px;border:1px solid var(--line);border-radius:5px;
+  background:var(--surface);
+}
+.rec:hover{border-color:var(--line-strong)}
+.rec b{font-weight:600;font-size:.95rem}
+.rec b a{text-decoration:none}
+.rec b a:hover{text-decoration:underline}
+.rec span{font-size:.86rem;color:var(--muted);line-height:1.5}
+.rec .why{color:var(--muted)}
+.rec .why::before{content:"→ ";color:var(--accent)}
+.rec .where{
+  font-family:var(--mono);font-size:.73rem;color:var(--cool);
+  overflow-wrap:anywhere;
+}
+.rec.free{border-left:3px solid var(--ok)}
+.rec.paid{border-left:3px solid var(--accent)}
+.rec.mix{border-left:3px solid var(--cool)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;color:var(--muted);margin-top:14px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.legend .f{background:var(--ok)}
+.legend .p{background:var(--accent)}
+.legend .m{background:var(--cool)}
+
+/* ---------- jalur urutan ---------- */
+.path{display:grid;gap:10px;counter-reset:step}
+.path-row{
+  display:grid;grid-template-columns:2.2rem 1fr;gap:14px;align-items:start;
+  background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:12px 14px;
+}
+.path-row .n{
+  font-family:var(--mono);font-size:1.05rem;color:var(--accent);
+  font-variant-numeric:tabular-nums;
+}
+.path-row b{font-size:.96rem}
+.path-row p{font-size:.88rem;color:var(--muted);margin-top:2px}
+
+/* ---------- penutup ---------- */
+footer{padding-block:30px 40px;color:var(--muted);font-size:.88rem}
+footer .quote{
+  font-family:var(--mono);font-size:.86rem;color:var(--fg);
+  border-left:3px solid var(--accent);padding-left:12px;margin-top:14px;
+}
+footer p + p{margin-top:10px}
+.reset{
+  margin-top:18px;font-family:var(--body);font-size:.84rem;
+  background:none;border:1px solid var(--line-strong);color:var(--muted);
+  padding:5px 11px;border-radius:4px;cursor:pointer;
+}
+.reset:hover{color:var(--bad);border-color:var(--bad)}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+
+<a class="skip" href="#tingkat">Lompat ke isi</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">Peta Belajar <span>SQL</span></div>
+    <nav aria-label="Bagian halaman">
+      <a href="#tingkat">Tingkat</a>
+      <a href="#cek">Daftar centang</a>
+      <a href="#jebakan">Jebakan</a>
+      <a href="#rencana">Rencana 16 minggu</a>
+      <a href="#proyek">Proyek</a>
+      <a href="#sumber">Sumber</a>
+    </nav>
+    <div class="prog" aria-live="polite">
+      <span class="prog-num" id="progNum">0 / 0</span>
+      <span class="prog-track" role="img" aria-label="Kemajuan daftar centang"><span class="prog-fill" id="progFill"></span></span>
+    </div>
+  </div>
+</header>
+
+<div class="hero wrap">
+  <p class="kicker">Panduan berjenjang · 6 tingkat</p>
+  <h1>Belajar SQL dari nol sampai bisa dipercaya memegang data produksi</h1>
+  <p class="lede">Urutan belajar yang masuk akal, daftar centang keterampilan yang bisa dicentang, sepuluh jebakan yang paling mahal ongkosnya, rencana 16 minggu, empat proyek portofolio, dan sekitar seratus sumber pilihan. Semua tautan mengarah ke sumber aslinya.</p>
+  <div class="meta">
+    <span class="tag">Bahasa Indonesia</span>
+    <span class="tag">Latihan interaktif</span>
+    <span class="tag">Dataset termasuk data Indonesia</span>
+    <span class="tag">Blog &amp; newsletter</span>
+    <span class="tag">Kanal YouTube</span>
+    <span class="tag">Sertifikasi &amp; komunitas</span>
+  </div>
+</div>
+
+<main class="wrap">
+
+<section id="mulai">
+  <div class="head read">
+    <p class="eyebrow">Sebelum mulai</p>
+    <h2>Lima keputusan yang menghemat berbulan-bulan</h2>
+    <p>Sebagian besar orang gagal belajar SQL bukan karena materinya sulit, tapi karena salah urutan. Lima hal berikut menentukan apakah enam bulan pertama terpakai atau terbuang.</p>
+  </div>
+  <div class="grid g2">
+    <div class="flow min0">
+      <p><strong>1. Pilih satu dialek, lalu perluas.</strong> Pelajari PostgreSQL atau SQLite dulu, bukan MySQL, bukan SQL Server, bukan Oracle. PostgreSQL adalah dialek yang paling dekat ke standar dan paling dicari di lowongan analis maupun data engineer. Setelah nyaman, mempelajari dialek lain hanya butuh beberapa hari karena yang berbeda cuma detail fungsi tanggal, penanganan teks, dan sintaks khusus vendor.</p>
+      <p><strong>2. Jangan hafal sintaks, hafal cara mencari.</strong> Yang perlu melekat cuma urutan klausa (<code>SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT</code>), bentuk <code>JOIN</code>, dan bentuk window function. Sisanya: buka dokumentasi. Analis yang baik tetap membuka dokumentasi setiap hari.</p>
+      <p><strong>3. Tulis SQL setiap hari, sekecil apa pun.</strong> Membaca lima tutorial tanpa menulis query tidak menghasilkan keterampilan apa pun. Lima belas menit menulis lebih baik daripada satu jam menonton.</p>
+    </div>
+    <div class="flow min0">
+      <p><strong>4. Belajar dari data yang berantakan, bukan dari tabel contoh yang rapi.</strong> Tutorial selalu memberi data bersih. Pekerjaan nyata penuh tanggal kosong, nilai ganda, dan kolom teks berisi angka. Naikkan tingkat kesulitan lewat dataset publik yang kotor.</p>
+      <p><strong>5. Tentukan tujuan akhir sebelum memilih materi.</strong> Kalau tujuanmu analis bisnis, kedalaman transaksi dan penguncian tabel nyaris tidak terpakai. Kalau tujuanmu backend atau data engineer, bab performa dan indeks adalah bab utama, bukan pelengkap.</p>
+      <div class="note">
+        <strong>Aturan 80/30.</strong> Sekitar 80% pekerjaan SQL harian di kantor hanya memakai <code>SELECT</code>, <code>WHERE</code>, <code>JOIN</code>, <code>GROUP BY</code>, <code>CASE</code>, dan <code>CTE</code>. Sisanya, yaitu 20% terakhir, memakai window function, rekursi, dan penyetelan performa. Jangan tertahan di tingkat awal karena merasa belum lengkap.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tingkat">
+  <div class="head read">
+    <p class="eyebrow">Kurikulum inti</p>
+    <h2>Enam tingkat, berurutan</h2>
+    <p>Setiap tingkat punya tanda selesai yang objektif. Naik tingkat hanya setelah tandanya tercapai, bukan setelah videonya habis ditonton.</p>
+  </div>
+
+  <div class="grid g3">
+    <article class="level">
+      <div class="level-top"><span class="level-no">01</span><span class="level-name">Fondasi</span></div>
+      <div class="level-body">
+        <p>Berhenti takut pada database. Kalau sudah paham spreadsheet, kamu sudah punya 70% cara berpikirnya; yang berubah cuma cara mengambil datanya.</p>
+        <div class="chips"><span class="chip lv1">±1 minggu</span><span class="chip">SELECT · WHERE · ORDER BY</span></div>
+        <ul class="checklist-lite" style="margin:0;padding-left:18px;font-size:.88rem;color:var(--muted)">
+          <li>Tabel, baris, kolom, tipe data</li>
+          <li>Menyaring dengan <code>WHERE</code>, mengurutkan</li>
+          <li><code>NULL</code> dan <code>IS NULL</code></li>
+          <li>Memasang database sendiri</li>
+        </ul>
+        <p class="you">Selesai kalau: bisa menjawab pertanyaan sederhana dari tabel pelanggan tanpa melihat contekan.</p>
+      </div>
+    </article>
+
+    <article class="level">
+      <div class="level-top"><span class="level-no">02</span><span class="level-name">Agregasi &amp; gabungan</span></div>
+      <div class="level-body">
+        <p>Di sinilah SQL mulai mengalahkan spreadsheet. Satu tabel jarang cukup; data nyata selalu terpecah ke banyak tabel.</p>
+        <div class="chips"><span class="chip lv2">±3 minggu</span><span class="chip">GROUP BY · JOIN</span></div>
+        <ul class="checklist-lite" style="margin:0;padding-left:18px;font-size:.88rem;color:var(--muted)">
+          <li><code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code></li>
+          <li>Beda <code>WHERE</code> dan <code>HAVING</code></li>
+          <li><code>INNER</code>, <code>LEFT</code>, <code>FULL</code>, <code>CROSS</code></li>
+          <li>Kunci primer dan kunci asing</li>
+        </ul>
+        <p class="you">Selesai kalau: bisa menggabungkan tiga tabel dan menjelaskan kenapa jumlah barisnya berubah.</p>
+      </div>
+    </article>
+
+    <article class="level">
+      <div class="level-top"><span class="level-no">03</span><span class="level-name">Analisis</span></div>
+      <div class="level-body">
+        <p>Query mulai dipakai untuk menjawab pertanyaan bisnis, bukan sekadar mengambil data. Bab yang paling cepat terasa gunanya di pekerjaan.</p>
+        <div class="chips"><span class="chip lv3">±4 minggu</span><span class="chip">CTE · Window</span></div>
+        <ul class="checklist-lite" style="margin:0;padding-left:18px;font-size:.88rem;color:var(--muted)">
+          <li>Subquery dan CTE</li>
+          <li><code>ROW_NUMBER</code>, <code>RANK</code>, <code>SUM() OVER</code></li>
+          <li>Kohort, retensi, pertumbuhan bulanan</li>
+          <li>Fungsi tanggal dan manipulasi teks</li>
+        </ul>
+        <p class="you">Selesai kalau: bisa menghitung retensi kohort bulanan dari tabel transaksi mentah.</p>
+      </div>
+    </article>
+
+    <article class="level">
+      <div class="level-top"><span class="level-no">04</span><span class="level-name">Pemodelan data</span></div>
+      <div class="level-body">
+        <p>Merancang tabel sendiri. Di sini kamu berhenti jadi pengguna database dan mulai jadi perancangnya.</p>
+        <div class="chips"><span class="chip lv4">±3 minggu</span><span class="chip">DDL · Normalisasi</span></div>
+        <ul class="checklist-lite" style="margin:0;padding-left:18px;font-size:.88rem;color:var(--muted)">
+          <li><code>CREATE</code>, <code>ALTER</code>, tipe data yang tepat</li>
+          <li>Normalisasi dan kapan sengaja melanggarnya</li>
+          <li><code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>CHECK</code></li>
+          <li>Transactional versus analitik</li>
+        </ul>
+        <p class="you">Selesai kalau: bisa merancang skema untuk aplikasi sederhana tanpa duplikasi data.</p>
+      </div>
+    </article>
+
+    <article class="level">
+      <div class="level-top"><span class="level-no">05</span><span class="level-name">Performa</span></div>
+      <div class="level-body">
+        <p>Query yang benar tapi lambat tetap dianggap gagal. Bab ini yang membedakan pemula dari yang dipercaya memegang sistem produksi.</p>
+        <div class="chips"><span class="chip lv1">±4 minggu</span><span class="chip">Indeks · EXPLAIN</span></div>
+        <ul class="checklist-lite" style="margin:0;padding-left:18px;font-size:.88rem;color:var(--muted)">
+          <li>Baca rencana eksekusi</li>
+          <li>Indeks B-tree, komposit, sebagian</li>
+          <li>Kapan indeks justru memperlambat</li>
+          <li>Statistik, partisi, materialized view</li>
+        </ul>
+        <p class="you">Selesai kalau: bisa memangkas waktu query lambat secara terukur, bukan menebak.</p>
+      </div>
+    </article>
+
+    <article class="level">
+      <div class="level-top"><span class="level-no">06</span><span class="level-name">Mahir</span></div>
+      <div class="level-body">
+        <p>Topik yang tidak muncul di tutorial, tapi muncul di ruang rapat saat sistem sedang bermasalah.</p>
+        <div class="chips"><span class="chip lv2">berkelanjutan</span><span class="chip">Transaksi · Keamanan</span></div>
+        <ul class="checklist-lite" style="margin:0;padding-left:18px;font-size:.88rem;color:var(--muted)">
+          <li>Transaksi, tingkat isolasi, deadlock</li>
+          <li>Peran, hak akses, baris terbatas</li>
+          <li>Pemicu, prosedur tersimpan, rekursi</li>
+          <li>Data pipa lanjutan dan versioning data</li>
+        </ul>
+        <p class="you">Selesai kalau: bisa menulis query yang aman dijalankan pada basis data bersama, dan tahu kapan sebaiknya tidak menulis SQL sama sekali.</p>
+      </div>
+    </article>
+  </div>
+
+  <h3>Contoh query per tingkat</h3>
+  <p class="read" style="color:var(--muted);font-size:.94rem">Satu tabel contoh yang sama dipakai di enam tingkat: <code>pesanan(id, pelanggan_id, tanggal, kota, total)</code>. Perhatikan bagaimana bentuk query berkembang, bukan hanya isinya.</p>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="code min0">
+      <div class="code-head"><span>Tingkat 01 · Fondasi</span><b>PostgreSQL</b></div>
+<pre><code><span class="kw">SELECT</span> kota, total
+<span class="kw">FROM</span>   pesanan
+<span class="kw">WHERE</span>  tanggal &gt;= <span class="st">'2026-01-01'</span>
+  <span class="kw">AND</span>  total <span class="kw">IS NOT NULL</span>
+<span class="kw">ORDER BY</span> total <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> 10;</code></pre>
+    </div>
+
+    <div class="code min0">
+      <div class="code-head"><span>Tingkat 02 · Agregasi &amp; gabungan</span><b>PostgreSQL</b></div>
+<pre><code><span class="kw">SELECT</span> p.kota,
+       <span class="kw">COUNT</span>(*)                <span class="kw">AS</span> jumlah_pesanan,
+       <span class="kw">SUM</span>(o.total)            <span class="kw">AS</span> nilai,
+       <span class="kw">ROUND</span>(<span class="kw">AVG</span>(o.total), 0)   <span class="kw">AS</span> rata_rata
+<span class="kw">FROM</span>   pelanggan p
+<span class="kw">JOIN</span>   pesanan  o <span class="kw">ON</span> o.pelanggan_id = p.id
+<span class="kw">WHERE</span>  o.tanggal &gt;= <span class="st">'2026-01-01'</span>
+<span class="kw">GROUP BY</span> p.kota
+<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 10        <span class="cm">-- bukan WHERE: ini menyaring hasil agregat</span>
+<span class="kw">ORDER BY</span> nilai <span class="kw">DESC</span>;</code></pre>
+    </div>
+
+    <div class="code min0">
+      <div class="code-head"><span>Tingkat 03 · Analisis (window)</span><b>PostgreSQL</b></div>
+<pre><code><span class="kw">WITH</span> bulanan <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> <span class="kw">DATE_TRUNC</span>(<span class="st">'month'</span>, tanggal) <span class="kw">AS</span> bulan,
+         <span class="kw">SUM</span>(total) <span class="kw">AS</span> nilai
+  <span class="kw">FROM</span>   pesanan
+  <span class="kw">GROUP BY</span> 1
+)
+<span class="kw">SELECT</span> bulan,
+       nilai,
+       <span class="kw">LAG</span>(nilai) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> bulan) <span class="kw">AS</span> bulan_lalu,
+       <span class="kw">ROUND</span>(100.0 * (nilai <span class="kw">-</span> <span class="kw">LAG</span>(nilai) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> bulan))
+             <span class="kw">/</span> <span class="kw">NULLIF</span>(<span class="kw">LAG</span>(nilai) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> bulan), 0), 1) <span class="kw">AS</span> tumbuh_persen
+<span class="kw">FROM</span>   bulanan
+<span class="kw">ORDER BY</span> bulan;</code></pre>
+      <p class="code-caption"><code>NULLIF(…, 0)</code> mencegah pembagian dengan nol pada bulan pertama.</p>
+    </div>
+
+    <div class="code min0">
+      <div class="code-head"><span>Tingkat 03 · Retensi kohort</span><b>PostgreSQL</b></div>
+<pre><code><span class="kw">WITH</span> kohort <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> pelanggan_id,
+         <span class="kw">DATE_TRUNC</span>(<span class="st">'month'</span>, <span class="kw">MIN</span>(tanggal)) <span class="kw">AS</span> bulan_pertama
+  <span class="kw">FROM</span>   pesanan
+  <span class="kw">GROUP BY</span> pelanggan_id
+)
+<span class="kw">SELECT</span> k.bulan_pertama,
+       <span class="kw">EXTRACT</span>(<span class="kw">MONTH FROM</span> <span class="kw">AGE</span>(<span class="kw">DATE_TRUNC</span>(<span class="st">'month'</span>, o.tanggal), k.bulan_pertama)) <span class="kw">AS</span> bulan_ke,
+       <span class="kw">COUNT</span>(<span class="kw">DISTINCT</span> o.pelanggan_id) <span class="kw">AS</span> aktif
+<span class="kw">FROM</span>   pesanan o
+<span class="kw">JOIN</span>   kohort k <span class="kw">ON</span> k.pelanggan_id = o.pelanggan_id
+<span class="kw">GROUP BY</span> 1, 2
+<span class="kw">ORDER BY</span> 1, 2;</code></pre>
+    </div>
+
+    <div class="code min0">
+      <div class="code-head"><span>Tingkat 04 · Pemodelan data</span><b>PostgreSQL</b></div>
+<pre><code><span class="kw">CREATE TABLE</span> pelanggan (
+  id          <span class="kw">bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  nama        <span class="kw">text NOT NULL</span>,
+  email       <span class="kw">text NOT NULL UNIQUE</span>,
+  kota        <span class="kw">text</span>,
+  dibuat_pada <span class="kw">timestamptz NOT NULL DEFAULT now</span>()
+);
+
+<span class="kw">CREATE TABLE</span> pesanan (
+  id           <span class="kw">bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  pelanggan_id <span class="kw">bigint NOT NULL REFERENCES</span> pelanggan(id) <span class="kw">ON DELETE RESTRICT</span>,
+  tanggal      <span class="kw">date NOT NULL</span>,
+  total        <span class="kw">numeric(14,2) NOT NULL CHECK</span> (total &gt;= 0),
+  <span class="kw">CONSTRAINT</span> tanggal_wajar <span class="kw">CHECK</span> (tanggal &lt;= <span class="kw">CURRENT_DATE</span>)
+);
+
+<span class="kw">CREATE INDEX</span> idx_pesanan_pelanggan_tanggal
+  <span class="kw">ON</span> pesanan (pelanggan_id, tanggal <span class="kw">DESC</span>);</code></pre>
+      <p class="code-caption">Aturan ditaruh di skema, bukan di kode aplikasi. Skema yang menjaga dirinya sendiri lebih sulit dirusak.</p>
+    </div>
+
+    <div class="code min0">
+      <div class="code-head"><span>Tingkat 05 · Performa</span><b>PostgreSQL</b></div>
+<pre><code><span class="cm">-- 1. Lihat rencana eksekusi, jangan menebak</span>
+<span class="kw">EXPLAIN</span> (<span class="kw">ANALYZE</span>, <span class="kw">BUFFERS</span>)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> pesanan
+<span class="kw">WHERE</span>  pelanggan_id = 4211
+  <span class="kw">AND</span>  tanggal &gt;= <span class="st">'2026-06-01'</span>;
+
+<span class="cm">-- 2. Ganti pemindaian penuh dengan pemindaian indeks</span>
+<span class="kw">CREATE INDEX CONCURRENTLY</span> idx_pesanan_pelanggan_tgl
+  <span class="kw">ON</span> pesanan (pelanggan_id, tanggal);
+
+<span class="cm">-- 3. Ukur perbaikannya, catat sebelum dan sesudahnya</span>
+<span class="cm">--    Seq Scan  →  Index Scan  berarti indeksnya terpakai.</span>
+<span class="cm">--    Kalau tetap Seq Scan, periksa sebaran data dan statistik tabel.</span>
+
+<span class="cm">-- 4. Tulis ulang supaya indeks bisa dipakai</span>
+<span class="cm">--    Buruk: WHERE EXTRACT(YEAR FROM tanggal) = 2026</span>
+<span class="cm">--    Baik : WHERE tanggal &gt;= '2026-01-01' AND tanggal &lt; '2027-01-01'</span></code></pre>
+      <p class="code-caption"><code>CONCURRENTLY</code> membuat indeks tanpa mengunci tabel. Wajib di sistem yang sedang melayani pengguna.</p>
+    </div>
+  </div>
+</section>
+
+<section id="cek">
+  <div class="head read">
+    <p class="eyebrow">Daftar centang</p>
+    <h2>Keterampilan yang harus bisa ditunjukkan</h2>
+    <p>Centang yang sudah benar-benar bisa kamu tulis tanpa membuka contoh. Penghitung di bilah atas ikut bergerak, dan progresnya tersimpan di peramban ini saja.</p>
+  </div>
+  <div class="checkgroup">
+    <h3>Tingkat 01 · Fondasi <span class="badge">12 butir</span></h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox" id="s1a"><span>Menjelaskan beda tabel, baris, kolom, dan tipe data</span></label></li>
+      <li><label><input type="checkbox" id="s1b"><span>Memasang database sendiri (PostgreSQL atau SQLite) dan terhubung ke kliennya</span></label></li>
+      <li><label><input type="checkbox" id="s1c"><span>Menulis <code>SELECT</code> dengan kolom tertentu, bukan selalu <code>*</code></span></label></li>
+      <li><label><input type="checkbox" id="s1d"><span>Menyaring dengan <code>WHERE</code> memakai <code>AND</code>, <code>OR</code>, <code>NOT</code>, dan tanda kurung</span></label></li>
+      <li><label><input type="checkbox" id="s1e"><span><code>BETWEEN</code>, <code>IN</code>, <code>LIKE</code>, dan pola pencarian teks</span></label></li>
+      <li><label><input type="checkbox" id="s1f"><span>Mengurutkan dan membatasi hasil</span></label></li>
+      <li><label><input type="checkbox" id="s1g"><span>Menghitung sendiri kenapa <code>WHERE kolom &lt;&gt; 'x'</code> menyembunyikan baris kosong</span></label></li>
+      <li><label><input type="checkbox" id="s1h"><span>Membedakan <code>NULL</code> dari string kosong dan dari angka nol</span></label></li>
+      <li><label><input type="checkbox" id="s1i"><span><code>COALESCE</code> dan <code>CASE WHEN</code> dasar</span></label></li>
+      <li><label><input type="checkbox" id="s1j"><span><code>DISTINCT</code> dan kapan hasilnya menipu</span></label></li>
+      <li><label><input type="checkbox" id="s1k"><span>Menyimpan query ke berkas dan menjalankannya ulang</span></label></li>
+      <li><label><input type="checkbox" id="s1l"><span>Membaca pesan galat dan tahu baris mana yang salah</span></label></li>
+    </ul>
+  </div>
+
+  <div class="checkgroup">
+    <h3>Tingkat 02 · Agregasi &amp; gabungan <span class="badge">14 butir</span></h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox" id="s2a"><span>Lima fungsi agregat dasar, termasuk perlakuan khusus <code>COUNT(*)</code> dibanding <code>COUNT(kolom)</code></span></label></li>
+      <li><label><input type="checkbox" id="s2b"><span>Menjelaskan urutan kerja <code>WHERE</code> sebelum <code>GROUP BY</code> dan <code>HAVING</code> sesudahnya</span></label></li>
+      <li><label><input type="checkbox" id="s2c"><span>Mengelompokkan lebih dari satu kolom sekaligus</span></label></li>
+      <li><label><input type="checkbox" id="s2d"><span><code>INNER JOIN</code> dengan tepat, dan tahu itu menyembunyikan baris tanpa pasangan</span></label></li>
+      <li><label><input type="checkbox" id="s2e"><span><code>LEFT JOIN</code> untuk menemukan yang tidak punya pasangan</span></label></li>
+      <li><label><input type="checkbox" id="s2f"><span>Menjelaskan beda <code>FULL OUTER JOIN</code> dan <code>CROSS JOIN</code></span></label></li>
+      <li><label><input type="checkbox" id="s2g"><span>Menggabungkan lebih dari dua tabel dalam satu query</span></label></li>
+      <li><label><input type="checkbox" id="s2h"><span>Menjelaskan kenapa hasil gabungan bisa membengkakkan angka</span></label></li>
+      <li><label><input type="checkbox" id="s2i"><span>Menggabungkan tabel dengan sendirinya</span></label></li>
+      <li><label><input type="checkbox" id="s2j"><span><code>UNION</code> dan <code>UNION ALL</code>, dan beda hasilnya</span></label></li>
+      <li><label><input type="checkbox" id="s2k"><span>Fungsi teks: <code>UPPER</code>, <code>TRIM</code>, <code>SUBSTRING</code>, <code>REPLACE</code>, penggabungan teks</span></label></li>
+      <li><label><input type="checkbox" id="s2l"><span>Fungsi angka dan pembulatan tanpa membuang presisi uang</span></label></li>
+      <li><label><input type="checkbox" id="s2m"><span>Membaca diagram hubungan antar tabel lalu menerjemahkannya jadi <code>JOIN</code></span></label></li>
+      <li><label><input type="checkbox" id="s2n"><span>Menyaring gabungan tanpa mengubah <code>LEFT JOIN</code> menjadi <code>INNER JOIN</code> secara tak sengaja</span></label></li>
+    </ul>
+  </div>
+
+  <div class="checkgroup">
+    <h3>Tingkat 03 · Analisis <span class="badge">13 butir</span></h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox" id="s3a"><span>Subquery di <code>WHERE</code>, <code>FROM</code>, dan <code>SELECT</code></span></label></li>
+      <li><label><input type="checkbox" id="s3b"><span><code>EXISTS</code> dan kapan lebih baik daripada <code>IN</code></span></label></li>
+      <li><label><input type="checkbox" id="s3c"><span>CTE dengan <code>WITH</code>, termasuk lebih dari satu CTE berantai</span></label></li>
+      <li><label><input type="checkbox" id="s3d"><span>CTE rekursif untuk struktur berjenjang</span></label></li>
+      <li><label><input type="checkbox" id="s3e"><span><code>ROW_NUMBER</code>, <code>RANK</code>, dan <code>DENSE_RANK</code> beserta bedanya</span></label></li>
+      <li><label><input type="checkbox" id="s3f"><span><code>PARTITION BY</code> untuk peringkat dalam kelompok</span></label></li>
+      <li><label><input type="checkbox" id="s3g"><span>Menghitung total berjalan dengan <code>SUM() OVER</code></span></label></li>
+      <li><label><input type="checkbox" id="s3h"><span><code>LAG</code> dan <code>LEAD</code> untuk perbandingan antarperiode</span></label></li>
+      <li><label><input type="checkbox" id="s3i"><span>Menjelaskan kerangka window: <code>PARTITION BY</code>, <code>ORDER BY</code>, dan batas baris</span></label></li>
+      <li><label><input type="checkbox" id="s3j"><span>Menyaring hasil window function dengan membungkusnya di CTE</span></label></li>
+      <li><label><input type="checkbox" id="s3k"><span>Deret waktu bulanan lengkap walau ada bulan tanpa transaksi</span></label></li>
+      <li><label><input type="checkbox" id="s3l"><span>Analisis kohort dan retensi</span></label></li>
+      <li><label><input type="checkbox" id="s3m"><span>Keranjang belanja: produk yang sering dibeli bersama</span></label></li>
+    </ul>
+  </div>
+
+  <div class="checkgroup">
+    <h3>Tingkat 04 · Pemodelan data <span class="badge">10 butir</span></h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox" id="s4a"><span>Membuat tabel dengan tipe data yang benar, termasuk uang dan waktu</span></label></li>
+      <li><label><input type="checkbox" id="s4b"><span>Kunci primer, kunci asing, dan <code>UNIQUE</code></span></label></li>
+      <li><label><input type="checkbox" id="s4c"><span>Normalisasi sampai bentuk ketiga, dan tahu kapan sengaja melanggarnya</span></label></li>
+      <li><label><input type="checkbox" id="s4d"><span>Menyimpan uang tanpa salah pembulatan</span></label></li>
+      <li><label><input type="checkbox" id="s4e"><span>Menyimpan waktu beserta zona waktunya</span></label></li>
+      <li><label><input type="checkbox" id="s4f"><span>Membedakan penyimpanan baris dan penyimpanan kolom</span></label></li>
+      <li><label><input type="checkbox" id="s4g"><span>Skema bintang dan tabel fakta serta dimensi</span></label></li>
+      <li><label><input type="checkbox" id="s4h"><span>Versi skema yang aman dijalankan pada tabel hidup</span></label></li>
+      <li><label><input type="checkbox" id="s4i"><span>Kunci alami dibanding kunci buatan</span></label></li>
+      <li><label><input type="checkbox" id="s4j"><span>Menyimpan riwayat perubahan dimensi, bukan hanya nilai terakhir</span></label></li>
+    </ul>
+  </div>
+
+  <div class="checkgroup">
+    <h3>Tingkat 05 · Performa <span class="badge">11 butir</span></h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox" id="s5a"><span>Membaca rencana eksekusi dan menemukan langkah termahal</span></label></li>
+      <li><label><input type="checkbox" id="s5b"><span>Membedakan pemindaian penuh, pemindaian indeks, dan pencarian indeks</span></label></li>
+      <li><label><input type="checkbox" id="s5c"><span>Membuat indeks pada kolom yang tepat dan menjelaskan urutannya</span></label></li>
+      <li><label><input type="checkbox" id="s5d"><span>Indeks komposit dan aturan kolom paling kiri</span></label></li>
+      <li><label><input type="checkbox" id="s5e"><span>Menjelaskan kenapa indeks memperlambat penulisan data</span></label></li>
+      <li><label><input type="checkbox" id="s5f"><span>Indeks sebagian dan indeks ekspresi</span></label></li>
+      <li><label><input type="checkbox" id="s5g"><span>Statistik tabel dan kenapa perencana bisa salah menebak</span></label></li>
+      <li><label><input type="checkbox" id="s5h"><span>Membaca rencana dengan <code>BUFFERS</code> dan memahami cache</span></label></li>
+      <li><label><input type="checkbox" id="s5i"><span>Menghindari fungsi pada kolom yang membuat indeks tidak terpakai</span></label></li>
+      <li><label><input type="checkbox" id="s5j"><span>Partisi tabel dan tampilan terwujud</span></label></li>
+      <li><label><input type="checkbox" id="s5k"><span>Membatasi jumlah kolom dan baris yang benar-benar diambil</span></label></li>
+    </ul>
+  </div>
+
+  <div class="checkgroup">
+    <h3>Tingkat 06 · Mahir <span class="badge">12 butir</span></h3>
+    <ul class="checklist">
+      <li><label><input type="checkbox" id="s6a"><span>Transaksi dan sifat semua-atau-tidak-sama-sekali</span></label></li>
+      <li><label><input type="checkbox" id="s6b"><span>Tingkat isolasi dan anomali yang dicegahnya</span></label></li>
+      <li><label><input type="checkbox" id="s6c"><span>Mengenali dan mencegah kebuntuan antar transaksi</span></label></li>
+      <li><label><input type="checkbox" id="s6d"><span>Penguncian optimistis dengan kolom versi</span></label></li>
+      <li><label><input type="checkbox" id="s6e"><span>Peran, hak akses, dan prinsip hak minimum</span></label></li>
+      <li><label><input type="checkbox" id="s6f"><span>Keamanan tingkat baris</span></label></li>
+      <li><label><input type="checkbox" id="s6g"><span>Tampilan yang menyembunyikan kolom sensitif</span></label></li>
+      <li><label><input type="checkbox" id="s6h"><span>Mencegah suntikan SQL memakai parameter, bukan penggabungan teks</span></label></li>
+      <li><label><input type="checkbox" id="s6i"><span>Pemicu dan prosedur tersimpan, termasuk kapan sebaiknya dihindari</span></label></li>
+      <li><label><input type="checkbox" id="s6j"><span>Data berjenjang dan kueri graf sederhana</span></label></li>
+      <li><label><input type="checkbox" id="s6k"><span>Data JSON di dalam kolom, dan kapan justru salah tempat</span></label></li>
+      <li><label><input type="checkbox" id="s6l"><span>Menjelaskan rencana eksekusi ke orang nonteknis</span></label></li>
+    </ul>
+  </div>
+</section>
+<section id="jebakan">
+  <div class="head read">
+    <p class="eyebrow">Sepuluh jebakan</p>
+    <h2>Kesalahan yang paling mahal ongkosnya</h2>
+    <p>Semua kesalahan di bawah ini menghasilkan query yang <em>jalan tanpa galat</em> dan <em>memberi angka yang salah</em>. Itu jenis kesalahan yang paling berbahaya, karena tidak ada yang memberi tahu kamu bahwa ada yang keliru.</p>
+  </div>
+  <div class="tblwrap">
+    <table>
+      <thead>
+        <tr><th>Jebakan</th><th>Apa yang terjadi</th><th>Cara menghindar</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>NULL tidak sama dengan apa pun <span class="sev hi">Bahaya tinggi</span></td>
+          <td><code>WHERE kota &lt;&gt; 'Jakarta'</code> membuang semua baris yang kotanya kosong. Angka totalnya jadi kurang, dan kamu tidak akan tahu.</td>
+          <td>Tulis eksplisit: <code>WHERE kota IS DISTINCT FROM 'Jakarta'</code>, atau tambahkan <code>OR kota IS NULL</code>. Selalu tanyakan: berapa baris dengan nilai kosong di kolom ini?</td>
+        </tr>
+        <tr>
+          <td>Saringan di tempat yang salah <span class="sev hi">Bahaya tinggi</span></td>
+          <td>Menaruh syarat tabel kanan di <code>WHERE</code> pada <code>LEFT JOIN</code> mengubahnya menjadi <code>INNER JOIN</code>. Semua baris tanpa pasangan hilang tanpa peringatan.</td>
+          <td>Kalau syaratnya milik tabel kanan dan gabungannya <code>LEFT JOIN</code>, taruh di <code>ON</code>, bukan <code>WHERE</code>.</td>
+        </tr>
+        <tr>
+          <td>Pembengkakan karena gabungan <span class="sev hi">Bahaya tinggi</span></td>
+          <td>Menggabungkan satu tabel ke dua tabel yang masing-masing punya banyak baris per kunci membuat hasil silang, lalu <code>SUM</code> menjadi berkali lipat.</td>
+          <td>Sebelum menjumlah, agregatkan tiap tabel ke tingkat yang sama lebih dulu di CTE terpisah, baru gabungkan hasilnya.</td>
+        </tr>
+        <tr>
+          <td>Pembagian bilangan bulat <span class="sev mid">Sering terlewat</span></td>
+          <td><code>7 / 10</code> menghasilkan <code>0</code> pada dialek yang membulatkan ke bilangan bulat, dan persentasenya jadi nol semua.</td>
+          <td>Paksa jadi pecahan: <code>7.0 * a / b</code> atau <code>CAST(a AS numeric) / b</code>.</td>
+        </tr>
+        <tr>
+          <td>Tanggal tanpa zona waktu <span class="sev mid">Sering terlewat</span></td>
+          <td>Menyimpan waktu pengiriman lintas negara tanpa zona membuat laporan harian berbeda tergantung tempat query dijalankan.</td>
+          <td>Simpan sebagai <code>timestamptz</code>, konversi saat menampilkan. Untuk hari, sepakati dulu zona waktu mana yang jadi acuan laporan.</td>
+        </tr>
+        <tr>
+          <td>Fungsi pada kolom berindeks <span class="sev hi">Bahaya tinggi</span></td>
+          <td><code>WHERE EXTRACT(YEAR FROM tanggal) = 2026</code> mematikan indeks tanggal, lalu seluruh tabel dipindai. Terasa di data kecil, mematikan di data besar.</td>
+          <td>Ubah jadi rentang: <code>WHERE tanggal &gt;= '2026-01-01' AND tanggal &lt; '2027-01-01'</code>. Atau buat indeks ekspresi.</td>
+        </tr>
+        <tr>
+          <td>Pembulatan uang <span class="sev mid">Sering terlewat</span></td>
+          <td>Menyimpan nilai uang sebagai bilangan pecahan biner membuat selisih kecil yang menumpuk jadi selisih besar di laporan keuangan.</td>
+          <td>Pakai <code>numeric(14,2)</code>. Pembulatan dilakukan sekali di akhir, bukan di setiap langkah.</td>
+        </tr>
+        <tr>
+          <td>Pengurutan yang tidak menentukan <span class="sev mid">Sering terlewat</span></td>
+          <td><code>ORDER BY nilai DESC LIMIT 10</code> saat banyak nilai seri memberi hasil berbeda setiap kali dijalankan. Angka di paparan berubah-ubah.</td>
+          <td>Selalu tambahkan kunci pemecah seri: <code>ORDER BY nilai DESC, id ASC</code>.</td>
+        </tr>
+        <tr>
+          <td><code>NOT IN</code> dengan daftar berisi NULL <span class="sev hi">Bahaya tinggi</span></td>
+          <td>Kalau subquery di dalam <code>NOT IN</code> mengandung satu saja nilai kosong, seluruh hasilnya menjadi kosong.</td>
+          <td>Pakai <code>NOT EXISTS</code>, atau pastikan subquery menyaring nilai kosong.</td>
+        </tr>
+        <tr>
+          <td>Menyamakan kolom teks dengan angka <span class="sev mid">Sering terlewat</span></td>
+          <td><code>WHERE kode_pos = 12345</code> pada kolom teks bisa gagal memakai indeks, atau menimbulkan galat tipe di dialek yang ketat.</td>
+          <td>Perhatikan tipe kolom: <code>'012345'</code> dan <code>12345</code> bukan hal yang sama, terutama nomor identitas berawalan nol.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="read" style="margin-top:16px;color:var(--muted);font-size:.94rem">Cara mendeteksi seluruh jebakan di atas jauh lebih mudah dengan satu kebiasaan: setelah menulis query agregat, selalu jalankan versi tanpa <code>GROUP BY</code> dan tanpa <code>JOIN</code> pada tiap tabel secara terpisah, lalu bandingkan totalnya. Kalau angkanya berbeda, jebakan di atas sedang terjadi.</p>
+</section>
+
+<section id="rencana">
+  <div class="head read">
+    <p class="eyebrow">Rencana belajar</p>
+    <h2>Enam belas minggu, sekitar 8 jam per minggu</h2>
+    <p>Total sekitar 130 jam. Bisa dipadatkan jadi 8 minggu dengan 16 jam per minggu, atau direnggangkan jadi 6 bulan dengan 5 jam per minggu. Yang penting bukan kecepatannya, tapi tidak ada minggu yang dilewati tanpa menulis query.</p>
+  </div>
+  <div class="weeks">
+    <div class="week"><span class="wk">Minggu 1</span><div><h4>Memasang dan mengenal</h4><p>Pasang PostgreSQL, muat satu dataset contoh, berlatih <code>SELECT</code> dan <code>WHERE</code> setiap hari.</p><p class="out">Satu berkas berisi 30 query latihan dengan komentar penjelasan.</p></div></div>
+    <div class="week"><span class="wk">Minggu 2</span><div><h4>Menyaring dan mengurutkan</h4><p>Operator perbandingan, pola teks, nilai kosong, dan kasus tepi.</p><p class="out">Catatan pribadi: sepuluh hal yang mengejutkan soal nilai kosong.</p></div></div>
+    <div class="week"><span class="wk">Minggu 3</span><div><h4>Agregasi</h4><p>Pengelompokan, penyaringan hasil agregat, dan arti tiap fungsi agregat.</p><p class="out">Ringkasan penjualan bulanan dari data transaksi mentah.</p></div></div>
+    <div class="week"><span class="wk">Minggu 4</span><div><h4>Gabungan tabel</h4><p>Empat jenis gabungan, menggabungkan tabel dengan dirinya sendiri, dan bahaya penggandaan baris.</p><p class="out">Analisis penjualan per kategori dari lima tabel yang saling berhubungan.</p></div></div>
+    <div class="week"><span class="wk">Minggu 5</span><div><h4>Subquery dan CTE</h4><p>Memecah masalah besar jadi langkah kecil yang bisa dibaca ulang.</p><p class="out">Query panjang yang ditulis ulang jadi CTE bertingkat yang mudah dibaca.</p></div></div>
+    <div class="week"><span class="wk">Minggu 6</span><div><h4>Fungsi tanggal dan teks</h4><p>Rentang waktu, pengelompokan per periode, pembersihan teks berantakan.</p><p class="out">Laporan pertumbuhan bulanan dengan perbandingan antarperiode.</p></div></div>
+    <div class="week"><span class="wk">Minggu 7</span><div><h4>Window function dasar</h4><p>Peringkat dalam kelompok, total berjalan, dan kerangka window.</p><p class="out">Sepuluh produk teratas per kategori, lengkap dengan pangsa pasarnya.</p></div></div>
+    <div class="week"><span class="wk">Minggu 8</span><div><h4>Window function lanjutan</h4><p>Perbandingan antarperiode, nilai sebelumnya, dan penyaringan hasil window.</p><p class="out">Dasbor tren dengan perubahan dibanding bulan lalu.</p></div></div>
+    <div class="week"><span class="wk">Minggu 9</span><div><h4>Merancang skema</h4><p>Membuat tabel sendiri, memilih tipe data, memasang aturan di tingkat skema.</p><p class="out">Skema basis data untuk satu aplikasi lengkap dengan diagram hubungannya.</p></div></div>
+    <div class="week"><span class="wk">Minggu 10</span><div><h4>Memuat dan membersihkan data</h4><p>Memasukkan data massal, memperbaiki duplikat, menangani nilai kosong.</p><p class="out">Berkas data mentah yang sudah bersih dan bisa dipertanggungjawabkan.</p></div></div>
+    <div class="week"><span class="wk">Minggu 11</span><div><h4>Membaca rencana eksekusi</h4><p>Menemukan langkah termahal, membaca biaya, memahami cache.</p><p class="out">Catatan sebelum dan sesudah untuk lima query lambat.</p></div></div>
+    <div class="week"><span class="wk">Minggu 12</span><div><h4>Indeks</h4><p>Jenis indeks, urutan kolom, dan harga yang dibayar saat menulis data.</p><p class="out">Laporan satu halaman: satu query yang dipangkas dari detik ke milidetik.</p></div></div>
+    <div class="week"><span class="wk">Minggu 13</span><div><h4>Transaksi dan penguncian</h4><p>Semua-atau-tidak-sama-sekali, tingkat isolasi, kebuntuan.</p><p class="out">Skrip yang aman dijalankan bersamaan oleh banyak proses.</p></div></div>
+    <div class="week"><span class="wk">Minggu 14</span><div><h4>Keamanan dan hak akses</h4><p>Peran, hak minimum, keamanan tingkat baris, dan pencegahan suntikan SQL.</p><p class="out">Daftar periksa keamanan untuk satu basis data.</p></div></div>
+    <div class="week"><span class="wk">Minggu 15</span><div><h4>Proyek portofolio</h4><p>Kerjakan satu proyek penuh dari pertanyaan bisnis sampai kesimpulan.</p><p class="out">Repositori berisi data, query, temuan, dan ringkasan.</p></div></div>
+    <div class="week"><span class="wk">Minggu 16</span><div><h4>Mengulang dan menguji diri</h4><p>Kerjakan ulang latihan tersulit tanpa melihat catatan, lalu minta orang lain menilai query-mu.</p><p class="out">Daftar keterampilan yang masih lemah dan rencana lanjutannya.</p></div></div>
+  </div>
+</section>
+
+<section id="proyek">
+  <div class="head read">
+    <p class="eyebrow">Portofolio</p>
+    <h2>Empat proyek yang menunjukkan kemampuan sebenarnya</h2>
+    <p>Sertifikat menunjukkan kamu pernah belajar; proyek menunjukkan kamu bisa bekerja. Empat proyek ini cukup, asal masing-masing disertai catatan keputusan, bukan hanya hasil akhir.</p>
+  </div>
+  <div class="grid g2">
+    <article class="proj">
+      <h4>1. Analisis penjualan ritel</h4>
+      <p>Ambil data transaksi publik, rancang skema sendiri, lalu jawab lima pertanyaan bisnis: pertumbuhan bulanan, produk terlaris per kategori, pelanggan paling bernilai, tingkat pembelian ulang, dan pengaruh diskon.</p>
+      <ul>
+        <li>Bikin tabel fakta dan dimensi terpisah</li>
+        <li>Tulis ulang query panjang jadi CTE bertingkat</li>
+        <li>Catat setiap keputusan penyaringan dan alasannya</li>
+      </ul>
+      <span class="stack">Tingkat 01–04 · sekitar 12 jam</span>
+    </article>
+    <article class="proj">
+      <h4>2. Kohort dan retensi langganan</h4>
+      <p>Hitung berapa pelanggan yang bertahan setelah 1, 3, dan 6 bulan sejak pembelian pertama. Ini pertanyaan yang paling sering muncul di wawancara analis, dan paling sering dijawab salah.</p>
+      <ul>
+        <li>Kohort berdasarkan bulan transaksi pertama</li>
+        <li>Pivot jadi matriks kohort dengan <code>CASE WHEN</code></li>
+        <li>Perlihatkan juga angka yang salah, sebagai pembanding</li>
+      </ul>
+      <span class="stack">Tingkat 03 · sekitar 8 jam</span>
+    </article>
+    <article class="proj">
+      <h4>3. Penyetelan performa nyata</h4>
+      <p>Muat jutaan baris data publik ke PostgreSQL, tulis query lambat, lalu perbaiki secara terukur. Proyek ini yang paling sering membedakan pelamar pada tahap seleksi teknis.</p>
+      <ul>
+        <li>Rencanakan tabel besar dengan sengaja</li>
+        <li>Rekam waktu eksekusi sebelum dan sesudah tiap perubahan</li>
+        <li>Jelaskan kenapa tiap indeks dipilih, bukan sekadar menambah indeks</li>
+      </ul>
+      <span class="stack">Tingkat 05 · sekitar 10 jam</span>
+    </article>
+    <article class="proj">
+      <h4>4. Data layanan publik Indonesia</h4>
+      <p>Ambil data terbuka dari portal pemerintah, bersihkan, lalu buat analisis yang bisa dipakai mengambil keputusan. Nilainya besar karena datanya berantakan, dan itu justru kemiripannya dengan pekerjaan nyata.</p>
+      <ul>
+        <li>Satukan beberapa tahun data dengan skema yang berubah</li>
+        <li>Tangani nilai kosong dan satuan yang tidak konsisten</li>
+        <li>Tulis ringkasan setengah halaman untuk pembaca nonteknis</li>
+      </ul>
+      <span class="stack">Tingkat 03–05 · sekitar 14 jam</span>
+    </article>
+  </div>
+</section>
+
+<section id="sumber">
+  <div class="head read">
+    <p class="eyebrow">Direktori sumber</p>
+    <h2>Sekitar seratus sumber pilihan</h2>
+    <p>Dipilih dan disusun menurut urutan belajar, bukan menurut popularitas. Setiap entri menyebut alasan memakainya. Tautan mengarah ke situs resminya masing-masing; beberapa platform pernah mengubah atau menghentikan materinya, jadi kalau satu tautan tidak lagi sesuai, telusuri nama sumbernya.</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Kategori sumber">
+    <button class="tab" role="tab" id="t-latihan" aria-controls="p-latihan" aria-selected="true">Latihan interaktif</button>
+    <button class="tab" role="tab" id="t-kursus" aria-controls="p-kursus" aria-selected="false">Kursus terstruktur</button>
+    <button class="tab" role="tab" id="t-dokumen" aria-controls="p-dokumen" aria-selected="false">Dokumentasi &amp; referensi</button>
+    <button class="tab" role="tab" id="t-blog" aria-controls="p-blog" aria-selected="false">Blog &amp; newsletter</button>
+    <button class="tab" role="tab" id="t-youtube" aria-controls="p-youtube" aria-selected="false">Kanal YouTube</button>
+    <button class="tab" role="tab" id="t-buku" aria-controls="p-buku" aria-selected="false">Buku</button>
+    <button class="tab" role="tab" id="t-dataset" aria-controls="p-dataset" aria-selected="false">Dataset &amp; data latih</button>
+    <button class="tab" role="tab" id="t-karier" aria-controls="p-karier" aria-selected="false">Sertifikasi &amp; komunitas</button>
+  </div>
+
+  <div class="panel" id="p-latihan" role="tabpanel" aria-labelledby="t-latihan">
+    <h3>Latihan interaktif</h3>
+    <p>Tempat belajar yang paling cepat menghasilkan kemajuan. Tulis query di peramban, langsung lihat hasilnya, dapat umpan balik. Mulai dari sini sebelum membeli apa pun.</p>
+    <div class="recs">
+      <div class="rec free"><b><a href="https://sqlbolt.com" target="_blank" rel="noopener">SQLBolt</a></b>
+        <span class="why">Pelajaran pendek berurutan yang langsung dimengerti pemula; tidak ada pendaftaran, tidak ada gangguan.</span>
+        <span class="where">sqlbolt.com</span></div>
+      <div class="rec free"><b><a href="https://sqlzoo.net" target="_blank" rel="noopener">SQLZoo</a></b>
+        <span class="why">Latihan bertingkat dari dasar sampai gabungan tabel. Tampilan sederhana, tapi latihannya banyak dan gratis sepenuhnya.</span>
+        <span class="where">sqlzoo.net</span></div>
+      <div class="rec free"><b><a href="https://pgexercises.com" target="_blank" rel="noopener">PostgreSQL Exercises</a></b>
+        <span class="why">Khusus PostgreSQL, dengan penjelasan solusi alternatif untuk setiap soal. Paling cocok dipakai setelah SQLBolt.</span>
+        <span class="where">pgexercises.com</span></div>
+      <div class="rec mix"><b><a href="https://datalemur.com" target="_blank" rel="noopener">DataLemur</a></b>
+        <span class="why">Soal bergaya wawancara kerja dari perusahaan nyata, disusun per tingkat kesulitan. Sebagian gratis.</span>
+        <span class="where">datalemur.com</span></div>
+      <div class="rec free"><b><a href="https://leetcode.com/studyplan/top-sql-50/" target="_blank" rel="noopener">LeetCode SQL 50</a></b>
+        <span class="why">Lima puluh soal pilihan yang menjadi standar latihan wawancara. Berat di window function, bukan di dasar.</span>
+        <span class="where">leetcode.com/studyplan/top-sql-50</span></div>
+      <div class="rec free"><b><a href="https://www.hackerrank.com/domains/sql" target="_blank" rel="noopener">HackerRank SQL</a></b>
+        <span class="why">Latihan bergradasi dengan skor; berguna untuk mengukur diri secara kuantitatif.</span>
+        <span class="where">hackerrank.com/domains/sql</span></div>
+      <div class="rec mix"><b><a href="https://www.stratascratch.com" target="_blank" rel="noopener">StrataScratch</a></b>
+        <span class="why">Soal wawancara dari perusahaan teknologi, lengkap dengan data nyata. Versi gratisnya terbatas tapi tetap berguna.</span>
+        <span class="where">stratascratch.com</span></div>
+      <div class="rec free"><b><a href="https://www.sql-practice.com" target="_blank" rel="noopener">SQL Practice</a></b>
+        <span class="why">Dua basis data contoh: satu berisi data rumah sakit, satu berisi data karyawan. Latihan pendek dengan penjelasan.</span>
+        <span class="where">sql-practice.com</span></div>
+      <div class="rec free"><b><a href="https://exercism.org/tracks/sqlite" target="_blank" rel="noopener">Exercism — jalur SQLite</a></b>
+        <span class="why">Latihan yang dinilai oleh mentor manusia, gratis. Umpan balik manusia mempercepat perbaikan kebiasaan buruk.</span>
+        <span class="where">exercism.org/tracks/sqlite</span></div>
+      <div class="rec free"><b><a href="https://adventofsql.com" target="_blank" rel="noopener">Advent of SQL</a></b>
+        <span class="why">Dua puluh lima soal bertema Natal setiap Desember, dari yang mudah sampai yang menjebak. Cara menyenangkan menguji diri setahun sekali.</span>
+        <span class="where">adventofsql.com</span></div>
+      <div class="rec mix"><b><a href="https://academy.vertabelo.com" target="_blank" rel="noopener">Vertabelo Academy</a></b>
+        <span class="why">Jalur latihan yang sangat halus transisinya, dengan penjelasan konsep sebelum latihan. Sebagian berbayar.</span>
+        <span class="where">academy.vertabelo.com</span></div>
+      <div class="rec free"><b><a href="https://www.db-fiddle.com" target="_blank" rel="noopener">DB Fiddle</a></b>
+        <span class="why">Bukan latihan, tapi alat penting: jalankan query yang sama di PostgreSQL, MySQL, dan SQLite berdampingan untuk melihat beda dialek.</span>
+        <span class="where">db-fiddle.com</span></div>
+      <div class="rec free"><b><a href="https://sqliteonline.com" target="_blank" rel="noopener">SQLite Online</a></b>
+        <span class="why">Basis data di peramban tanpa memasang apa pun. Cara tercepat mencoba ide saat sedang di komputer orang lain.</span>
+        <span class="where">sqliteonline.com</span></div>
+    </div>
+  </div>
+  <div class="panel" id="p-kursus" role="tabpanel" aria-labelledby="t-kursus" hidden>
+    <h3>Kursus terstruktur</h3>
+    <p>Kursus berguna kalau kamu butuh urutan yang sudah disusun orang lain dan tenggat yang membuatmu maju. Pilih satu, jangan tiga sekaligus.</p>
+    <div class="recs">
+      <div class="rec free"><b><a href="https://mode.com/sql-tutorial/" target="_blank" rel="noopener">Mode Analytics SQL Tutorial</a></b>
+        <span class="why">Dulu kursus SQL terbaik untuk analis. Sebagian besar materinya masih dapat dibaca dan tetap relevan untuk tingkat dasar sampai menengah.</span>
+        <span class="where">mode.com/sql-tutorial</span></div>
+      <div class="rec free"><b><a href="https://www.kaggle.com/learn/intro-to-sql" target="_blank" rel="noopener">Kaggle Learn — Intro to SQL</a></b>
+        <span class="why">Tiga jam, langsung latihan di buku catatan daring, memakai dialek BigQuery. Cara tercepat mencicipi SQL tanpa memasang apa pun.</span>
+        <span class="where">kaggle.com/learn/intro-to-sql</span></div>
+      <div class="rec free"><b><a href="https://www.kaggle.com/learn/advanced-sql" target="_blank" rel="noopener">Kaggle Learn — Advanced SQL</a></b>
+        <span class="why">Lanjutan langsung yang membahas gabungan lanjutan dan window function. Gratis dan padat.</span>
+        <span class="where">kaggle.com/learn/advanced-sql</span></div>
+      <div class="rec free"><b><a href="https://www.udacity.com/course/sql-for-data-analysis--ud198" target="_blank" rel="noopener">SQL for Data Analysis (Udacity)</a></b>
+        <span class="why">Kursus gratis yang menyambung SQL ke analisis data: penggabungan, agregasi, dan window function dengan contoh kasus nyata.</span>
+        <span class="where">udacity.com · ud198</span></div>
+      <div class="rec paid"><b><a href="https://www.udemy.com/course/the-complete-sql-bootcamp/" target="_blank" rel="noopener">The Complete SQL Bootcamp (Udemy)</a></b>
+        <span class="why">Kursus berbayar paling sering direkomendasikan untuk PostgreSQL; latihannya banyak. Cek harga promo, jangan beli di harga penuh.</span>
+        <span class="where">udemy.com · José Portilla</span></div>
+      <div class="rec paid"><b><a href="https://learnsql.com" target="_blank" rel="noopener">LearnSQL.com</a></b>
+        <span class="why">Jalur belajar berlangganan dengan kualitas latihan yang konsisten. Uji dulu dengan kursus gratisnya sebelum memutuskan.</span>
+        <span class="where">learnsql.com</span></div>
+      <div class="rec paid"><b><a href="https://www.datacamp.com/courses/introduction-to-sql" target="_blank" rel="noopener">DataCamp — Introduction to SQL</a></b>
+        <span class="why">Antarmuka latihan yang halus dan cocok untuk pemula total. Berlangganan, jadi pertimbangkan kalau kamu juga ingin belajar Python di tempat yang sama.</span>
+        <span class="where">datacamp.com</span></div>
+      <div class="rec paid"><b><a href="https://www.coursera.org/specializations/learn-sql-basics-data-science" target="_blank" rel="noopener">Learn SQL Basics for Data Science (UC Davis)</a></b>
+        <span class="why">Spesialisasi bergaya kuliah dengan proyek akhir. Ada mode audit gratis untuk sebagian materi.</span>
+        <span class="where">coursera.org</span></div>
+      <div class="rec paid"><b><a href="https://www.edx.org/learn/sql" target="_blank" rel="noopener">edX — kursus SQL dari universitas</a></b>
+        <span class="why">Materi tingkat universitas untuk yang ingin dasar teori basis data, bukan hanya cara menulis query.</span>
+        <span class="where">edx.org</span></div>
+      <div class="rec free"><b><a href="https://roadmap.sh/sql" target="_blank" rel="noopener">roadmap.sh — jalur SQL</a></b>
+        <span class="why">Peta visual urutan belajar. Bagus untuk memeriksa apakah ada topik yang terlewat, bukan untuk dipelajari berurutan.</span>
+        <span class="where">roadmap.sh/sql</span></div>
+      <div class="rec free"><b><a href="https://www.postgresqltutorial.com" target="_blank" rel="noopener">PostgreSQL Tutorial</a></b>
+        <span class="why">Kursus berbasis teks gratis yang lengkap, dari pemasangan sampai pemicu dan prosedur. Referensi harian yang sangat berguna.</span>
+        <span class="where">postgresqltutorial.com</span></div>
+      <div class="rec free"><b><a href="https://cs50.harvard.edu/sql/" target="_blank" rel="noopener">CS50 SQL (Harvard)</a></b>
+        <span class="why">Kursus universitas penuh, gratis, dengan latihan dan proyek akhir yang sungguh-sungguh. Beban kerjanya nyata, hasilnya sepadan.</span>
+        <span class="where">cs50.harvard.edu/sql</span></div>
+    </div>
+  </div>
+
+  <div class="panel" id="p-dokumen" role="tabpanel" aria-labelledby="t-dokumen" hidden>
+    <h3>Dokumentasi &amp; referensi</h3>
+    <p>Kebiasaan yang membedakan analis baik dari yang biasa: membuka dokumentasi setiap hari, bukan menghafal. Simpan tautan berikut di bilah penanda peramban.</p>
+    <div class="recs">
+      <div class="rec free"><b><a href="https://www.postgresql.org/docs/current/" target="_blank" rel="noopener">Dokumentasi PostgreSQL</a></b>
+        <span class="why">Referensi terbaik di antara semua basis data: lengkap, akurat, dan berisi contoh. Bab "The SQL Language" wajib dibaca, bukan hanya dilihat.</span>
+        <span class="where">postgresql.org/docs/current</span></div>
+      <div class="rec free"><b><a href="https://www.sqlite.org/lang.html" target="_blank" rel="noopener">SQLite — sintaks SQL</a></b>
+        <span class="why">Halaman per halaman untuk tiap perintah, ringkas dan tegas. Bagus untuk memeriksa cara kerja yang sebenarnya tanpa iklan tutorial.</span>
+        <span class="where">sqlite.org/lang.html</span></div>
+      <div class="rec free"><b><a href="https://dev.mysql.com/doc/refman/8.4/en/" target="_blank" rel="noopener">MySQL Reference Manual</a></b>
+        <span class="why">Wajib kalau kamu bekerja dengan sistem warisan yang memakai MySQL. Perhatikan beda perilakunya dari PostgreSQL, terutama pada tipe data dan fungsi tanggal.</span>
+        <span class="where">dev.mysql.com/doc/refman</span></div>
+      <div class="rec free"><b><a href="https://learn.microsoft.com/en-us/sql/t-sql/language-reference" target="_blank" rel="noopener">Referensi T-SQL (SQL Server)</a></b>
+        <span class="why">Banyak perusahaan besar dan instansi memakai SQL Server. Sintaksnya berbeda cukup jauh, terutama pada fungsi tanggal dan penanganan teks.</span>
+        <span class="where">learn.microsoft.com · T-SQL</span></div>
+      <div class="rec free"><b><a href="https://cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax" target="_blank" rel="noopener">BigQuery Standard SQL</a></b>
+        <span class="why">Referensi untuk analitik skala besar di cloud. Banyak konsepnya berpindah ke mesin lain, jadi tetap berguna walau kamu tidak memakai Google Cloud.</span>
+        <span class="where">cloud.google.com/bigquery</span></div>
+      <div class="rec free"><b><a href="https://www.postgresql.org/docs/current/using-explain.html" target="_blank" rel="noopener">PostgreSQL: Using EXPLAIN</a></b>
+        <span class="why">Bab tunggal yang paling berguna untuk tingkat 05. Baca dari awal sampai akhir, dua kali.</span>
+        <span class="where">postgresql.org/docs/current/using-explain.html</span></div>
+      <div class="rec free"><b><a href="https://use-the-index-luke.com" target="_blank" rel="noopener">Use The Index, Luke!</a></b>
+        <span class="why">Buku daring gratis khusus indeks dan performa, dengan gambar yang menjelaskan cara kerja pohon indeks. Penjelasan terbaik soal ini di internet.</span>
+        <span class="where">use-the-index-luke.com</span></div>
+      <div class="rec free"><b><a href="https://www.pgmustard.com" target="_blank" rel="noopener">pgMustard (penjelas rencana)</a></b>
+        <span class="why">Tempelkan keluaran rencana eksekusi PostgreSQL, dan tampilkan penyebab lambatnya secara visual. Versi gratisnya sudah cukup untuk belajar.</span>
+        <span class="where">pgmustard.com</span></div>
+      <div class="rec free"><b><a href="https://explain.dalibo.com" target="_blank" rel="noopener">explain.dalibo.com</a></b>
+        <span class="why">Alat gratis serupa untuk membaca rencana eksekusi, termasuk versi PostgreSQL lama.</span>
+        <span class="where">explain.dalibo.com</span></div>
+      <div class="rec free"><b><a href="https://modern-sql.com" target="_blank" rel="noopener">Modern SQL</a></b>
+        <span class="why">Penjelasan fitur SQL modern yang sering dianggap baru padahal sudah bertahun-tahun ada: window function, CTE, klausa <code>FILTER</code>, dan sejenisnya.</span>
+        <span class="where">modern-sql.com · Markus Winand</span></div>
+      <div class="rec free"><b><a href="https://www.w3schools.com/sql/" target="_blank" rel="noopener">W3Schools SQL</a></b>
+        <span class="why">Bukan referensi terbaik, tapi kamus tercepat saat lupa sintaks satu perintah. Jangan dipakai sebagai satu-satunya sumber belajar.</span>
+        <span class="where">w3schools.com/sql</span></div>
+      <div class="rec free"><b><a href="https://www.postgresql.org/docs/current/datatype.html" target="_blank" rel="noopener">Rujukan tipe data PostgreSQL</a></b>
+        <span class="why">Halaman tipe data yang wajib dibuka sebelum membuat tabel: kapan memakai <code>numeric</code>, kapan <code>timestamptz</code>, kapan <code>jsonb</code>.</span>
+        <span class="where">postgresql.org/docs/current/datatype.html</span></div>
+    </div>
+  </div>
+  <div class="panel" id="p-blog" role="tabpanel" aria-labelledby="t-blog" hidden>
+    <h3>Blog &amp; newsletter</h3>
+    <p>Blog mengisi celah yang tidak dibahas tutorial: kasus nyata, keputusan buruk yang sudah dibayar mahal, dan fitur yang baru muncul. Pilih dua atau tiga untuk diikuti rutin, jangan semuanya.</p>
+    <div class="recs">
+      <div class="rec free"><b><a href="https://blog.jooq.org" target="_blank" rel="noopener">jOOQ Blog</a></b>
+        <span class="why">Lukas Eder menulis tentang jebakan SQL yang jarang dibahas, seperti perilaku nilai kosong, gabungan lateral, dan tipe data. Keras, tapi sangat berisi.</span>
+        <span class="where">blog.jooq.org</span></div>
+      <div class="rec free"><b><a href="https://www.brentozar.com/blog/" target="_blank" rel="noopener">Brent Ozar Unlimited</a></b>
+        <span class="why">Performa SQL Server dari praktisi yang menangani sistem produksi besar. Banyak artikelnya tetap berlaku untuk basis data lain.</span>
+        <span class="where">brentozar.com</span></div>
+      <div class="rec free"><b><a href="https://www.crunchydata.com/blog" target="_blank" rel="noopener">Crunchy Data Blog</a></b>
+        <span class="why">Tulisan teknis PostgreSQL yang dalam, mulai dari penyetelan sampai kueri paralel.</span>
+        <span class="where">crunchydata.com/blog</span></div>
+      <div class="rec free"><b><a href="https://www.cybertec-postgresql.com/en/blog/" target="_blank" rel="noopener">Cybertec Blog</a></b>
+        <span class="why">Penjelasan tingkat lanjut soal perencana kueri, penguncian, dan operasi basis data. Sumber bagus saat kamu sudah melewati tingkat 04.</span>
+        <span class="where">cybertec-postgresql.com</span></div>
+      <div class="rec free"><b><a href="https://pganalyze.com/blog" target="_blank" rel="noopener">pganalyze Blog</a></b>
+        <span class="why">Analisis rencana eksekusi nyata dengan pembahasan langkah per langkah. Salah satu sumber terbaik untuk tingkat 05.</span>
+        <span class="where">pganalyze.com/blog</span></div>
+      <div class="rec free"><b><a href="https://www.sqlshack.com" target="_blank" rel="noopener">SQLShack</a></b>
+        <span class="why">Banyak panduan praktis untuk SQL Server dan T-SQL, termasuk administrasi dan pemecahan masalah.</span>
+        <span class="where">sqlshack.com</span></div>
+      <div class="rec free"><b><a href="https://www.red-gate.com/simple-talk/databases/" target="_blank" rel="noopener">Redgate Simple Talk</a></b>
+        <span class="why">Artikel panjang yang ditulis dengan hati-hati soal desain basis data dan performa. Arsiteknya masih tersedia dan banyak yang belum basi.</span>
+        <span class="where">red-gate.com/simple-talk</span></div>
+      <div class="rec free"><b><a href="https://postgresweekly.com" target="_blank" rel="noopener">Postgres Weekly</a></b>
+        <span class="why">Rangkuman mingguan berisi artikel dan rilis terbaru PostgreSQL. Cara paling hemat waktu mengikuti perkembangan.</span>
+        <span class="where">postgresweekly.com</span></div>
+      <div class="rec free"><b><a href="https://dbweekly.com" target="_blank" rel="noopener">DB Weekly</a></b>
+        <span class="why">Buletin mingguan yang mencakup semua basis data, bukan hanya satu. Cocok kalau kamu perlu tahu apa yang terjadi di luar duniamu.</span>
+        <span class="where">dbweekly.com</span></div>
+      <div class="rec free"><b><a href="https://dataengineeringweekly.com" target="_blank" rel="noopener">Data Engineering Weekly</a></b>
+        <span class="why">Untuk yang mengarah ke rekayasa data: pipa, penyimpanan kolom, dan perkakas pengolahan. Bagus setelah menguasai tingkat 05.</span>
+        <span class="where">dataengineeringweekly.com</span></div>
+      <div class="rec free"><b><a href="https://www.databasesoup.com" target="_blank" rel="noopener">Database Soup</a></b>
+        <span class="why">Josh Berkus menulis soal PostgreSQL, operasi basis data, dan kadang soal cara berpikir dalam proyek data. Tulisan pendek yang sering menohok.</span>
+        <span class="where">databasesoup.com</span></div>
+      <div class="rec free"><b><a href="https://hakibenita.com" target="_blank" rel="noopener">Haki Benita</a></b>
+        <span class="why">Artikel panjang dan mendalam soal PostgreSQL, termasuk pembahasan indeks dan pola kueri yang tidak lazim. Setiap tulisan layak dibaca sampai habis.</span>
+        <span class="where">hakibenita.com</span></div>
+      <div class="rec free"><b><a href="https://use-the-index-luke.com/sql/table-of-contents" target="_blank" rel="noopener">SQL Performance Explained (daftar isi daring)</a></b>
+        <span class="why">Daftar isi lengkap dari buku indeks yang sama. Bagus dibaca berurutan sebagai pengganti buku cetak, dan gratis.</span>
+        <span class="where">use-the-index-luke.com</span></div>
+      <div class="rec free"><b><a href="https://www.percona.com/blog/" target="_blank" rel="noopener">Percona Blog</a></b>
+        <span class="why">Rujukan utama untuk MySQL dan MariaDB di tingkat operasi: replikasi, penyetelan, dan pemulihan.</span>
+        <span class="where">percona.com/blog</span></div>
+    </div>
+  </div>
+
+  <div class="panel" id="p-youtube" role="tabpanel" aria-labelledby="t-youtube" hidden>
+    <h3>Kanal YouTube</h3>
+    <p>Video paling berguna untuk melihat cara kerja seorang analis berpikir sambil mengetik, dan untuk topik yang lebih mudah dipahami lewat gambar seperti indeks dan rencana eksekusi. Tonton dengan tangan di papan ketik, bukan sambil bersantai.</p>
+    <div class="recs">
+      <div class="rec free"><b><a href="https://www.youtube.com/@AlexTheAnalyst" target="_blank" rel="noopener">Alex The Analyst</a></b>
+        <span class="why">Jalur belajar analis data dari nol, termasuk proyek portofolio lengkap yang bisa ditiru. Paling ramah untuk pemula total.</span>
+        <span class="where">youtube.com · @AlexTheAnalyst</span></div>
+      <div class="rec free"><b><a href="https://www.youtube.com/@LearnCove" target="_blank" rel="noopener">LearnCove</a></b>
+        <span class="why">Latihan SQL bersama, satu soal satu video, dengan penjelasan cara berpikirnya. Format yang bagus untuk membangun kebiasaan harian.</span>
+        <span class="where">youtube.com · @LearnCove</span></div>
+      <div class="rec free"><b><a href="https://www.youtube.com/@techTFQ" target="_blank" rel="noopener">techTFQ</a></b>
+        <span class="why">Penjelasan window function dan soal wawancara yang paling jelas di YouTube. Cocok tepat saat kamu masuk tingkat 03.</span>
+        <span class="where">youtube.com · @techTFQ</span></div>
+      <div class="rec free"><b><a href="https://www.youtube.com/@BrentOzarUnlimited" target="_blank" rel="noopener">Brent Ozar Unlimited (kanal)</a></b>
+        <span class="why">Rekaman sesi penyetelan query langsung, termasuk sesi menonton rencana eksekusi secara terbuka. Cara tercepat memahami arti tiap langkah rencana.</span>
+        <span class="where">youtube.com · @BrentOzarUnlimited</span></div>
+      <div class="rec free"><b><a href="https://www.youtube.com/@HusseinNasser" target="_blank" rel="noopener">Hussein Nasser</a></b>
+        <span class="why">Penjelasan cara kerja basis data di balik layar: indeks, transaksi, isolasi, penguncian. Bagus untuk memahami alasan di balik aturannya.</span>
+        <span class="where">youtube.com · @HusseinNasser</span></div>
+      <div class="rec free"><b><a href="https://www.youtube.com/@freecodecamp" target="_blank" rel="noopener">freeCodeCamp</a></b>
+        <span class="why">Kursus panjang gratis dalam satu video, termasuk yang khusus PostgreSQL. Berguna kalau kamu butuh materi lengkap tanpa berlangganan.</span>
+        <span class="where">youtube.com · @freecodecamp</span></div>
+      <div class="rec free"><b><a href="https://www.youtube.com/@programwithgio" target="_blank" rel="noopener">Program With Gio</a></b>
+        <span class="why">Fokus PostgreSQL, dari pemasangan sampai pemodelan data. Penjelasannya runtut dan tidak terburu-buru.</span>
+        <span class="where">youtube.com · @programwithgio</span></div>
+      <div class="rec free"><b><a href="https://www.youtube.com/@SQLBits" target="_blank" rel="noopener">SQLBits</a></b>
+        <span class="why">Rekaman sesi konferensi basis data terbesar di Eropa. Rekaman sesi penyetelan performa dan pemodelan di kanal ini sering lebih berisi daripada kursus berbayar.</span>
+        <span class="where">youtube.com · @SQLBits</span></div>
+      <div class="rec free"><b><a href="https://www.youtube.com/@DatabaseStar" target="_blank" rel="noopener">Database Star</a></b>
+        <span class="why">Penjelasan konsep basis data dan Oracle yang jelas, berguna kalau kamu bekerja di lingkungan perusahaan besar.</span>
+        <span class="where">youtube.com · @DatabaseStar</span></div>
+      <div class="rec free"><b><a href="https://www.youtube.com/@KahanDataSolutions" target="_blank" rel="noopener">Kahan Data Solutions</a></b>
+        <span class="why">Analitik modern dengan penyimpanan kolom dan alat transformasi. Jembatan dari SQL ke rekayasa data.</span>
+        <span class="where">youtube.com · @KahanDataSolutions</span></div>
+      <div class="rec free"><b><a href="https://www.youtube.com/@absentdata" target="_blank" rel="noopener">Absent Data</a></b>
+        <span class="why">Video pendek yang membahas satu soal SQL atau satu konsep dalam sekali tonton. Enak untuk belajar di sela pekerjaan.</span>
+        <span class="where">youtube.com · @absentdata</span></div>
+    </div>
+  </div>
+  <div class="panel" id="p-buku" role="tabpanel" aria-labelledby="t-buku" hidden>
+    <h3>Buku</h3>
+    <p>Tutorial mengajarkan sintaks; buku mengajarkan cara berpikir. Bacaan berikut dipilih karena tiap babnya mengubah cara kamu menulis query, bukan sekadar menambah hafalan.</p>
+    <div class="recs">
+      <div class="rec paid"><b>SQL Performance Explained — Markus Winand</b>
+        <span class="why">Buku terbaik soal indeks dan performa, dengan gambar yang menjelaskan cara kerja pohon indeks sampai benar-benar paham. Ringkas dan langsung ke pokoknya.</span>
+        <span class="where">tersedia versi cetak dan daring</span></div>
+      <div class="rec paid"><b>SQL Antipatterns — Bill Karwin</b>
+        <span class="why">Kumpulan cara salah memakai SQL, lengkap dengan cara mengenali dan memperbaikinya. Membaca ini lebih cepat daripada belajar dari kesalahan sendiri.</span>
+        <span class="where">Pragmatic Bookshelf</span></div>
+      <div class="rec paid"><b>SQL for Smarties — Joe Celko</b>
+        <span class="why">Teknik lanjutan untuk yang sudah mahir: pola kueri rumit, penanganan nilai kosong, dan pemodelan yang tidak biasa. Padat dan kering, tapi sangat berisi.</span>
+        <span class="where">Morgan Kaufmann</span></div>
+      <div class="rec paid"><b>Designing Data-Intensive Applications — Martin Kleppmann</b>
+        <span class="why">Bukan buku SQL, tapi penjelasan terbaik soal mengapa basis data berperilaku seperti sekarang: transaksi, replikasi, konsistensi. Banyak istilah teknisnya, jadi baca setelah tingkat 03.</span>
+        <span class="where">O'Reilly</span></div>
+      <div class="rec paid"><b>Database System Concepts — Silberschatz dkk.</b>
+        <span class="why">Buku teks klasik. Ambil bagian transaksi dan normalisasi saja; sisanya untuk yang menempuh jalur akademik.</span>
+        <span class="where">McGraw-Hill</span></div>
+      <div class="rec paid"><b>Learning SQL — Alan Beaulieu</b>
+        <span class="why">Pengantar yang sangat ramah dengan latihan di tiap bab. Bagus untuk pembaca yang lebih suka buku daripada video.</span>
+        <span class="where">O'Reilly</span></div>
+      <div class="rec paid"><b>SQL Cookbook — Anthony Molinaro</b>
+        <span class="why">Resep untuk masalah yang sering muncul di pekerjaan nyata. Disusun per dialek, jadi langsung bisa dipakai.</span>
+        <span class="where">O'Reilly</span></div>
+      <div class="rec paid"><b>PostgreSQL 16 Administration Cookbook</b>
+        <span class="why">Untuk yang mengelola basis data, bukan hanya menulis query: cadangan, replikasi, dan pemantauan.</span>
+        <span class="where">Packt</span></div>
+      <div class="rec paid"><b>PostgreSQL: Up and Running — Obe &amp; Hsu</b>
+        <span class="why">Pengantar PostgreSQL dari sudut pandang orang yang memasangnya: peran, cadangan, replikasi, dan penyetelan dasar. Jembatan dari penulis query ke pengelola basis data.</span>
+        <span class="where">O'Reilly</span></div>
+      <div class="rec paid"><b>Use The Index, Luke! (versi buku)</b>
+        <span class="why">Versi cetak dari buku daring gratis yang sama, sudah disunting dan lebih enak dibaca berurutan.</span>
+        <span class="where">use-the-index-luke.com/buy</span></div>
+      <div class="rec paid"><b>Practical SQL — Anthony DeBarros</b>
+        <span class="why">Pengantar yang berorientasi jurnalistik data: dari SQL dasar sampai analisis data publik. Contohnya nyata, bukan data mainan.</span>
+        <span class="where">No Starch Press</span></div>
+      <div class="rec paid"><b>SQL in 10 Minutes a Day — Ben Forta</b>
+        <span class="why">Pelajaran sepuluh menit per hari, sangat cocok untuk pemula yang punya sedikit waktu tapi konsisten. Sintaksnya disesuaikan per dialek.</span>
+        <span class="where">Sams Publishing</span></div>
+      <div class="rec paid"><b>SQL Queries for Mere Mortals — Viescas &amp; Hernandez</b>
+        <span class="why">Mengajarkan cara menerjemahkan pertanyaan bisnis menjadi query, bukan sekadar sintaks. Bagian tentang merumuskan pertanyaan adalah bagian terbaiknya.</span>
+        <span class="where">Addison-Wesley</span></div>
+      <div class="rec paid"><b>T-SQL Fundamentals — Itzik Ben-Gan</b>
+        <span class="why">Rujukan standar untuk SQL Server. Kalau kantormu memakai SQL Server, ini bukunya.</span>
+        <span class="where">Microsoft Press</span></div>
+      <div class="rec paid"><b>SQL Pocket Guide — Alice Zhao</b>
+        <span class="why">Ringkasan sintaks lintas dialek dalam format tipis. Berguna sebagai teman di meja kerja, bukan untuk dipelajari dari awal.</span>
+        <span class="where">O'Reilly</span></div>
+    </div>
+  </div>
+
+  <div class="panel" id="p-dataset" role="tabpanel" aria-labelledby="t-dataset" hidden>
+    <h3>Dataset &amp; data latih</h3>
+    <p>Kemampuan SQL tumbuh dari data yang berantakan. Data tutorial terlalu bersih: tidak ada tanggal kosong, tidak ada nilai ganda, tidak ada satuan yang tercampur. Muat dataset berikut ke basis datamu sendiri, dan hadapi masalahnya.</p>
+    <div class="recs">
+      <div class="rec free"><b><a href="https://github.com/devrimgunduz/pagila" target="_blank" rel="noopener">Pagila / Sakila</a></b>
+        <span class="why">Basis data contoh bergaya penyewaan film yang klasik, lengkap dengan relasi antar tabel. Versi PostgreSQL-nya bernama Pagila dan banyak dipakai untuk latihan gabungan.</span>
+        <span class="where">github.com · Pagila, Sakila</span></div>
+      <div class="rec free"><b><a href="https://www.postgresqltutorial.com/postgresql-getting-started/postgresql-sample-database/" target="_blank" rel="noopener">DVD Rental (versi PostgreSQL Tutorial)</a></b>
+        <span class="why">Versi siap muat dari basis data contoh yang sama, sudah disesuaikan untuk PostgreSQL. Cara tercepat punya tabel berelasi dalam lima menit.</span>
+        <span class="where">postgresqltutorial.com</span></div>
+      <div class="rec free"><b><a href="https://www.kaggle.com/datasets" target="_blank" rel="noopener">Kaggle Datasets</a></b>
+        <span class="why">Ribuan dataset publik dari berbagai bidang. Untuk latihan SQL, pilih yang berukuran sedang dan punya beberapa tabel agar bisa dilatih gabungan.</span>
+        <span class="where">kaggle.com/datasets</span></div>
+      <div class="rec free"><b><a href="https://data.worldbank.org" target="_blank" rel="noopener">World Bank Open Data</a></b>
+        <span class="why">Data indikator pembangunan lintas negara dan lintas tahun. Bagus untuk latihan deret waktu dan penanganan nilai kosong antarnegara.</span>
+        <span class="where">data.worldbank.org</span></div>
+      <div class="rec free"><b><a href="https://data.worldbank.org/country/indonesia" target="_blank" rel="noopener">World Bank — Indonesia</a></b>
+        <span class="why">Halaman khusus Indonesia pada basis data yang sama. Datanya rapi sejak awal, jadi jangan dijadikan satu-satunya latihan.</span>
+        <span class="where">data.worldbank.org/country/indonesia</span></div>
+      <div class="rec free"><b><a href="https://data.bps.go.id" target="_blank" rel="noopener">BPS — portal data statistik</a></b>
+        <span class="why">Data resmi Indonesia: kependudukan, ekonomi, pertanian, dan sosial. Formatnya bervariasi dan kadang berubah antar tahun, dan itulah latihannya.</span>
+        <span class="where">data.bps.go.id · bps.go.id</span></div>
+      <div class="rec free"><b><a href="https://data.go.id" target="_blank" rel="noopener">Satu Data Indonesia</a></b>
+        <span class="why">Katalog data terbuka lintas kementerian dan daerah. Data mentah, judul kolom tidak konsisten, dan satuan tercampur: persis seperti pekerjaan nyata.</span>
+        <span class="where">data.go.id</span></div>
+      <div class="rec free"><b><a href="https://data.jakarta.go.id" target="_blank" rel="noopener">Portal Data Jakarta</a></b>
+        <span class="why">Data tingkat kota yang cukup rapi, cocok untuk proyek analisis perkotaan atau kebijakan lokal.</span>
+        <span class="where">data.jakarta.go.id</span></div>
+      <div class="rec free"><b><a href="https://data.humdata.org" target="_blank" rel="noopener">Humanitarian Data Exchange</a></b>
+        <span class="why">Data kemanusiaan lintas negara dengan dokumentasi kolom yang biasanya jelas. Bagus untuk proyek yang butuh data berdimensi sosial.</span>
+        <span class="where">data.humdata.org</span></div>
+      <div class="rec free"><b><a href="https://insideairbnb.com/get-the-data/" target="_blank" rel="noopener">Inside Airbnb</a></b>
+        <span class="why">Data penyewaan jangka pendek per kota, lengkap dengan harga, ulasan, dan tanggal. Bagus untuk latihan analisis kohort dan harga.</span>
+        <span class="where">insideairbnb.com/get-the-data</span></div>
+      <div class="rec free"><b><a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page" target="_blank" rel="noopener">NYC Taxi Trip Records</a></b>
+        <span class="why">Ratusan juta baris data perjalanan taksi, terbit bulanan. Dataset terbaik untuk melatih tingkat 05 karena ukurannya memaksa kamu memikirkan indeks dan partisi.</span>
+        <span class="where">nyc.gov · TLC Trip Record Data</span></div>
+      <div class="rec free"><b><a href="https://www1.nyc.gov/site/planning/data-maps/open-data.page" target="_blank" rel="noopener">NYC Open Data</a></b>
+        <span class="why">Data kota yang sangat lengkap dan berdokumentasi baik. Bagus untuk latihan gabungan antar dataset kota.</span>
+        <span class="where">opendata.cityofnewyork.us</span></div>
+      <div class="rec free"><b><a href="https://ourworldindata.org" target="_blank" rel="noopener">Our World in Data</a></b>
+        <span class="why">Data jangka panjang lintas negara dengan dokumentasi sumber. Unduhannya biasanya dalam bentuk tabel yang siap dimuat.</span>
+        <span class="where">ourworldindata.org</span></div>
+      <div class="rec free"><b><a href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a></b>
+        <span class="why">Bukan data tabular, tapi berguna untuk latihan manipulasi teks berskala besar: memuat ribuan berkas dan mencari pola di dalamnya.</span>
+        <span class="where">gutenberg.org</span></div>
+      <div class="rec free"><b><a href="https://clickhouse.com/docs/getting-started/example-datasets" target="_blank" rel="noopener">ClickHouse Example Datasets</a></b>
+        <span class="why">Sekumpulan dataset besar siap muat, termasuk data lalu lintas jaringan dan penerbangan. Beberapa di antaranya sudah berbentuk tabel dengan skema jelas.</span>
+        <span class="where">clickhouse.com/docs</span></div>
+    </div>
+  </div>
+  <div class="panel" id="p-karier" role="tabpanel" aria-labelledby="t-karier" hidden>
+    <h3>Sertifikasi &amp; komunitas</h3>
+    <p>Sertifikasi berguna untuk melewati penyaringan berkas di perusahaan besar dan instansi. Yang membuat kamu diterima tetap proyek dan cara kamu menjelaskan keputusan.</p>
+    <div class="recs">
+      <div class="rec paid"><b><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/" target="_blank" rel="noopener">Microsoft Azure Data Fundamentals (DP-900)</a></b>
+        <span class="why">Sertifikasi tingkat dasar untuk konsep data dan basis data di cloud. Paling sering muncul di iklan lowongan di Indonesia dan paling cepat disiapkan.</span>
+        <span class="where">learn.microsoft.com/certifications</span></div>
+      <div class="rec paid"><b><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-database-administrator-associate/" target="_blank" rel="noopener">Azure Database Administrator (DP-300)</a></b>
+        <span class="why">Tingkat menengah untuk pengelolaan basis data relasional di cloud. Cocok kalau arahmu administrasi dan operasi.</span>
+        <span class="where">learn.microsoft.com/certifications</span></div>
+      <div class="rec paid"><b><a href="https://aws.amazon.com/certification/certified-data-engineer-associate/" target="_blank" rel="noopener">AWS Certified Data Engineer — Associate</a></b>
+        <span class="why">Menguji SQL dan pengolahan data di AWS. Bernilai untuk perusahaan yang memakai layanan AWS.</span>
+        <span class="where">aws.amazon.com/certification</span></div>
+      <div class="rec paid"><b><a href="https://cloud.google.com/learn/certification/professional-data-engineer" target="_blank" rel="noopener">Google Professional Data Engineer</a></b>
+        <span class="why">Sertifikasi tingkat lanjut dengan bobot besar di pasar kerja. Tingkat kesulitannya nyata, jadi siapkan dengan proyek, bukan hanya latihan soal.</span>
+        <span class="where">cloud.google.com/learn/certification</span></div>
+      <div class="rec paid"><b><a href="https://www.databricks.com/learn/certification/data-analyst-associate" target="_blank" rel="noopener">Databricks Certified Data Analyst Associate</a></b>
+        <span class="why">Menguji SQL analitik pada platform penyimpanan danau data. Berguna di perusahaan yang sudah memakai Databricks atau Spark SQL.</span>
+        <span class="where">databricks.com/learn/certification</span></div>
+      <div class="rec paid"><b><a href="https://www.snowflake.com/certifications/" target="_blank" rel="noopener">Snowflake SnowPro Core</a></b>
+        <span class="why">Sertifikasi untuk platform gudang data yang paling banyak dipakai perusahaan besar saat ini. Soal SQL-nya menuntut, tapi bukan yang tersulit.</span>
+        <span class="where">snowflake.com/certifications</span></div>
+      <div class="rec free"><b><a href="https://www.postgresql.org/community/" target="_blank" rel="noopener">Komunitas PostgreSQL</a></b>
+        <span class="why">Daftar surel, kanal obrolan, dan dokumentasi komunitas. Tempat bertanya yang jawabannya sering datang dari orang yang menulis kodenya.</span>
+        <span class="where">postgresql.org/community</span></div>
+      <div class="rec free"><b><a href="https://dba.stackexchange.com" target="_blank" rel="noopener">Database Administrators Stack Exchange</a></b>
+        <span class="why">Tanya jawab tingkat lanjut yang dimoderasi ketat. Sebelum bertanya, cari dulu; sebagian besar pertanyaanmu sudah pernah dijawab dengan sangat baik.</span>
+        <span class="where">dba.stackexchange.com</span></div>
+      <div class="rec free"><b><a href="https://stackoverflow.com/questions/tagged/sql" target="_blank" rel="noopener">Stack Overflow — tag SQL</a></b>
+        <span class="why">Arsip masalah SQL terbesar yang pernah dikumpulkan. Kebiasaan yang berguna: setiap kali query gagal, cari pesan galatnya di sini.</span>
+        <span class="where">stackoverflow.com/questions/tagged/sql</span></div>
+      <div class="rec free"><b><a href="https://www.reddit.com/r/SQL/" target="_blank" rel="noopener">r/SQL</a></b>
+        <span class="why">Tempat bertanya yang lebih santai, termasuk untuk pertanyaan pemula yang mungkin dianggap terlalu dasar di tempat lain.</span>
+        <span class="where">reddit.com/r/SQL</span></div>
+      <div class="rec free"><b><a href="https://www.reddit.com/r/dataengineering/" target="_blank" rel="noopener">r/dataengineering</a></b>
+        <span class="why">Diskusi karier dan perkakas untuk arah rekayasa data. Sering muncul pembahasan jujur soal apa yang benar-benar dipakai di pekerjaan.</span>
+        <span class="where">reddit.com/r/dataengineering</span></div>
+      <div class="rec free"><b><a href="https://www.getdbt.com/community/join-the-community" target="_blank" rel="noopener">dbt Community Slack</a></b>
+        <span class="why">Ruang obrolan tempat ribuan analis dan rekayasa data berkumpul, dengan kanal khusus SQL dan pemodelan. Cara cepat mendapat jawaban atas query yang aneh. Untuk komunitas berbahasa Indonesia, cari grup analis data di Telegram atau Discord lewat pencarian biasa.</span>
+        <span class="where">getdbt.com/community</span></div>
+      <div class="rec free"><b><a href="https://www.postgresql.org/list/" target="_blank" rel="noopener">Daftar surel pgsql-general</a></b>
+        <span class="why">Arsip diskusi teknis PostgreSQL sejak bertahun-tahun lalu. Membacanya secara pasif saja sudah menambah pemahaman.</span>
+        <span class="where">postgresql.org/list</span></div>
+      <div class="rec free"><b><a href="https://www.meetup.com/topics/postgresql/" target="_blank" rel="noopener">Pertemuan komunitas basis data</a></b>
+        <span class="why">Pertemuan tatap muka atau daring sering diadakan di kota besar. Menghadiri satu sesi biasanya lebih mempercepat daripada sepuluh jam video.</span>
+        <span class="where">meetup.com · cari topik PostgreSQL atau data</span></div>
+    </div>
+    <div class="legend">
+      <span><i class="f"></i>Gratis sepenuhnya</span>
+      <span><i class="p"></i>Berbayar atau berlangganan</span>
+      <span><i class="m"></i>Ada versi gratis dan berbayar</span>
+    </div>
+  </div>
+</section>
+
+<section id="urutan">
+  <div class="head read">
+    <p class="eyebrow">Cara memakai direktori ini</p>
+    <h2>Urutan yang disarankan</h2>
+    <p>Direktori di atas sengaja panjang karena kebutuhan orang berbeda-beda. Kalau bingung harus mulai dari mana, ikuti saja urutan berikut dan abaikan sisanya untuk sementara.</p>
+  </div>
+  <div class="path">
+    <div class="path-row"><span class="n">01</span><div><b>Minggu 1–2 · SQLBolt, lalu PostgreSQL Exercises</b><p>Dua sumber gratis ini menutup tingkat 01 dan 02. Kerjakan semuanya, jangan hanya dibaca.</p></div></div>
+    <div class="path-row"><span class="n">02</span><div><b>Minggu 3–4 · Kaggle Learn, lanjut ke dokumentasi PostgreSQL</b><p>Tiga jam kursus gratis untuk mempercepat, lalu biasakan diri membaca dokumentasi resmi setiap kali lupa sintaks.</p></div></div>
+    <div class="path-row"><span class="n">03</span><div><b>Minggu 5–8 · LeetCode SQL 50 dan techTFQ</b><p>Latihan soal wawancara, dengan video penjelasan saat macet. Di sinilah window function benar-benar masuk.</p></div></div>
+    <div class="path-row"><span class="n">04</span><div><b>Minggu 9–10 · Use The Index, Luke! dan pganalyze</b><p>Pindah dari "query jalan" ke "query jalan dengan cepat". Baca buku daringnya sampai habis.</p></div></div>
+    <div class="path-row"><span class="n">05</span><div><b>Minggu 11–14 · satu proyek portofolio dengan data Indonesia</b><p>Ambil data dari portal data terbuka, bersihkan, analisis, lalu tulis temuannya. Ini yang dilihat perekrut.</p></div></div>
+    <div class="path-row"><span class="n">06</span><div><b>Setelahnya · Postgres Weekly dan satu komunitas</b><p>Satu buletin dan satu tempat bertanya sudah cukup untuk menjaga keterampilan tetap tumbuh tanpa kebanjiran bacaan.</p></div></div>
+  </div>
+
+  <div class="note" style="margin-top:22px">
+    <strong>Kalau punya satu jam saja hari ini.</strong> Buka SQLBolt, kerjakan empat pelajaran pertama, lalu tulis ulang query-nya di basis datamu sendiri tanpa melihat contoh. Empat puluh menit menulis mengalahkan tiga jam menonton video.
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>Halaman ini disusun sebagai peta belajar pribadi. Perbarui tautannya sendiri sesuai kebutuhan dan kecepatan belajarmu.</p>
+  <p class="quote">SELECT yang benar cuma permulaan. Yang membuatmu dipercaya adalah tahu kapan angkanya salah.</p>
+  <button class="reset" id="resetProg" type="button">Kosongkan semua centang</button>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- tab direktori ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function select(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      var panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    });
+    try { localStorage.setItem('sqlmap.tab', tab.id); } catch (e) {}
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { select(tab); });
+    tab.addEventListener('keydown', function (ev) {
+      var next = null;
+      if (ev.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+      if (ev.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (next) { ev.preventDefault(); next.focus(); select(next); }
+    });
+  });
+  try {
+    var savedTab = localStorage.getItem('sqlmap.tab');
+    var found = savedTab && document.getElementById(savedTab);
+    if (found) select(found);
+  } catch (e) {}
+
+  /* ---------- daftar centang + penghitung ---------- */
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.checklist input[type="checkbox"]'));
+  var num = document.getElementById('progNum');
+  var fill = document.getElementById('progFill');
+  var KEY = 'sqlmap.centang';
+
+  function readSaved() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function save() {
+    var map = {};
+    boxes.forEach(function (b) { if (b.checked) map[b.id] = 1; });
+    try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (e) {}
+  }
+
+  var saved = readSaved();
+  boxes.forEach(function (b) { if (saved[b.id]) b.checked = true; });
+
+  function tally() {
+    var done = 0;
+    boxes.forEach(function (b) { if (b.checked) done += 1; });
+    num.textContent = done + ' / ' + boxes.length;
+    fill.style.width = boxes.length ? (100 * done / boxes.length) + '%' : '0%';
+  }
+
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () { tally(); save(); });
+  });
+
+  var reset = document.getElementById('resetProg');
+  if (reset) {
+    reset.addEventListener('click', function () {
+      boxes.forEach(function (b) { b.checked = false; });
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      tally();
+    });
+  }
+
+  tally();
+})();
+</script>
+
+
+
+
+

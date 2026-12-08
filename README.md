@@ -1,0 +1,34 @@
+# Peta Belajar SQL
+
+Panduan belajar SQL berbahasa Indonesia, dari pemula sampai mahir, dalam satu halaman HTML mandiri.
+
+**Buka langsung:** [index.html](index.html) · atau lewat GitHub Pages setelah diaktifkan.
+
+## Isi
+
+| Bagian | Keterangan |
+|---|---|
+| Enam tingkat | Fondasi → Agregasi & JOIN → Analisis (window) → Pemodelan data → Performa → Mahir, masing-masing dengan tanda selesai yang objektif |
+| Contoh query | Satu tabel contoh yang sama dipakai di tiap tingkat, dari `SELECT` dasar sampai `EXPLAIN ANALYZE` |
+| Daftar centang | 72 butir keterampilan dengan penghitung kemajuan; progres tersimpan di peramban (localStorage) |
+| Sepuluh jebakan | Kesalahan yang tetap "jalan tanpa galat" tapi memberi angka salah |
+| Rencana 16 minggu | Sekitar 130 jam, dengan hasil konkret per minggu |
+| Empat proyek portofolio | Penjualan ritel, kohort/retensi, penyetelan performa, dan data layanan publik Indonesia |
+| Direktori sumber | 106 sumber dalam 8 kategori: latihan interaktif, kursus, dokumentasi, blog & newsletter, kanal YouTube, buku, dataset (termasuk BPS dan Satu Data Indonesia), sertifikasi & komunitas |
+
+## Berkas
+
+- `index.html` — halaman panduan (versi yang disajikan GitHub Pages)
+- `peta-belajar-sql.html` — berkas yang sama dengan nama asli; untuk dibuka langsung dari cakram lokal
+
+Keduanya berisi konten identik. Halaman tidak punya dependensi luar selain Google Fonts, jadi bisa dibuka tanpa koneksi internet (font jatuh ke sistem).
+
+## Catatan
+
+- Halaman tidak menyimpan apa pun ke server. Satu-satunya penyimpanan adalah localStorage untuk centang progres dan tab terakhir, dan itu hanya ada di peramban masing-masing.
+- Beberapa tautan sumber mengarah ke platform pihak ketiga yang pernah mengubah atau menghentikan materinya. Kalau satu tautan tidak lagi sesuai, telusuri nama sumbernya.
+- Tema mengikuti pengaturan sistem (terang/gelap).
+
+## Lisensi
+
+Bebas dipakai dan diubah untuk keperluan belajar.
