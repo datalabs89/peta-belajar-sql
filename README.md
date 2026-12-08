@@ -2,7 +2,7 @@
 
 Panduan belajar SQL berbahasa Indonesia, dari pemula sampai mahir, dalam satu halaman HTML mandiri.
 
-**Buka langsung:** [index.html](index.html) · atau lewat GitHub Pages setelah diaktifkan.
+**Buka langsung:** <https://datalabs89.github.io/peta-belajar-sql/> · atau berkas [index.html](index.html) di repo ini.
 
 ## Isi
 
