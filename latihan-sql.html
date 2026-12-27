@@ -1,0 +1,774 @@
+<title>Latihan SQL · DATALABS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="DATALABS · Latihan SQL: game latihan SQL berbahasa Indonesia dengan PostgreSQL sungguhan di dalam peramban. 41 soal dijawab dengan menulis query, dari SELECT dan WHERE sampai fungsi jendela, CTE rekursif, indeks, EXPLAIN, dan jsonb. Setiap jawaban dijalankan pada dua basis data contoh yang isinya berbeda, jadi query yang menempel angka atau nama langsung akan ketahuan. Ada tabel contoh penjualan ritel, basis data besar untuk soal performa, petunjuk bertingkat, kunci jawaban, dan kemajuan yang tersimpan di peramban. Mirip latihan interaktif seperti SQLZoo atau mode latihan DataCamp, tetapi berbahasa Indonesia, memakai Postgres, dan tanpa perlu memasang apa pun.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+/* ==========================================================================
+   DATALABS · Latihan SQL
+   Layout : tiga kolom kerja (daftar soal, ruang tulis, kamus data) yang
+            runtuh jadi satu kolom di layar sempit; area tulis bergaya editor.
+   Palet  : netral abu-biru, aksen teal, penanda kuning-oker, plus warna
+            status ok/warn/bad untuk hasil periksa.
+   ========================================================================== */
+:root{
+  --bg:#F4F6F7; --surface:#FFFFFF; --surface-2:#E8EEF1; --fg:#111A1F; --muted:#57666F;
+  --line:#D3DBDF; --line-strong:#B3C0C6;
+  --accent:#8F5406; --accent-soft:#F6E7CE;
+  --cool:#0E5A66; --cool-soft:#DBEAEC;
+  --ok:#14603E; --ok-soft:#DAEDE1;
+  --warn:#83560A; --warn-soft:#F5E9D3;
+  --bad:#99291F; --bad-soft:#F6E2DF;
+  --code-bg:#0F191F; --code-band:#19242B; --code-fg:#D8E3E9; --code-line:#3E525C;
+  --kw:#F0AC4E; --st:#8ACEA4; --cm:#7A8E9A; --fn:#79B8D6; --nu:#E39A9A;
+  --shadow:0 1px 2px rgba(15,25,31,.06), 0 6px 18px -12px rgba(15,25,31,.28);
+  --display:"IBM Plex Sans Condensed", ui-sans-serif, system-ui, sans-serif;
+  --body:"IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --step--1:.8rem; --step-0:1rem; --step-1:1.15rem; --step-2:1.4rem; --step-3:1.85rem;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1418; --surface:#131D23; --surface-2:#1A262D; --fg:#E4EBEF; --muted:#9AAAAF;
+    --line:#26353D; --line-strong:#3A4C55;
+    --accent:#E5A648; --accent-soft:#38290F; --cool:#6FC3CF; --cool-soft:#10333A;
+    --ok:#79C79C; --ok-soft:#12301F; --warn:#E0B45F; --warn-soft:#33270E;
+    --bad:#E98878; --bad-soft:#381A16;
+    --code-bg:#0A1216; --code-band:#16222A; --code-line:#2C3E49;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 22px -14px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1418; --surface:#131D23; --surface-2:#1A262D; --fg:#E4EBEF; --muted:#9AAAAF;
+  --line:#26353D; --line-strong:#3A4C55;
+  --accent:#E5A648; --accent-soft:#38290F; --cool:#6FC3CF; --cool-soft:#10333A;
+  --ok:#79C79C; --ok-soft:#12301F; --warn:#E0B45F; --warn-soft:#33270E;
+  --bad:#E98878; --bad-soft:#381A16;
+  --code-bg:#0A1216; --code-band:#16222A; --code-line:#2C3E49;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 22px -14px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--fg); font-family:var(--body);
+  font-size:var(--step-0); line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 3rem;
+}
+h1,h2,h3,h4{font-family:var(--display); margin:0; line-height:1.18; letter-spacing:-.01em; text-wrap:balance}
+p{margin:0}
+code{font-family:var(--mono); font-size:.92em}
+button{font:inherit; color:inherit; cursor:pointer}
+:focus-visible{outline:2px solid var(--cool); outline-offset:2px}
+
+.topbar{position:sticky; top:env(safe-area-inset-top, 0px); z-index:20; background:var(--bg); border-bottom:1px solid var(--line); padding-block:.7rem .75rem}
+.topbar-in{display:flex; align-items:center; gap:1rem; flex-wrap:wrap; max-width:110rem; margin:0 auto}
+.brand{display:flex; align-items:baseline; gap:.5rem; min-width:0; flex-wrap:wrap}
+.brand h1{font-size:var(--step-2); font-weight:700; letter-spacing:.02em}
+.brand .tag{font-family:var(--mono); font-size:var(--step--1); color:var(--cool); background:var(--cool-soft); border-radius:999px; padding:.1rem .5rem; white-space:nowrap}
+.brand .tag.engine{color:var(--accent); background:var(--accent-soft)}
+.spacer{flex:1 1 auto}
+.progwrap{display:flex; align-items:center; gap:.55rem; min-width:11rem}
+.progbar{position:relative; flex:1 1 auto; height:7px; background:var(--surface-2); border-radius:999px; overflow:hidden; min-width:5rem}
+.progfill{position:absolute; inset:0 auto 0 0; width:0; background:var(--cool); border-radius:999px; transition:width .3s}
+.prognum{font-family:var(--mono); font-size:var(--step--1); color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.ghost{background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; padding:.35rem .7rem; font-size:var(--step--1); color:var(--muted)}
+.ghost:hover{border-color:var(--cool); color:var(--cool)}
+a.linklike{text-decoration:none; white-space:nowrap; display:inline-block}
+
+.shell{max-width:110rem; margin:0 auto; display:grid; gap:1.15rem; align-items:start; grid-template-columns:17rem minmax(0,1fr) 26rem; padding-top:1.15rem}
+@media (max-width:1340px){.shell{grid-template-columns:15rem minmax(0,1fr)} .datapanel{grid-column:1 / -1}}
+/* On a phone the question list is how you move through the game, so it comes
+   first, right under the editor; the reference tables can wait at the bottom. */
+@media (max-width:880px){.shell{grid-template-columns:minmax(0,1fr)} .stage{order:1} .rail{order:2} .datapanel{order:3} .rail{max-height:none}}
+
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow)}
+.panel-head{padding:.6rem .85rem; border-bottom:1px solid var(--line); font-family:var(--display); font-weight:600; font-size:var(--step--1); text-transform:uppercase; letter-spacing:.06em; color:var(--muted)}
+
+.rail{padding:.5rem; display:flex; flex-direction:column; gap:.4rem; max-height:calc(100vh - 7rem); overflow-y:auto}
+.lv{border-radius:9px; overflow:hidden; border:1px solid transparent}
+.lv.locked{opacity:.55}
+.lv-head{display:flex; align-items:center; gap:.5rem; width:100%; text-align:left; background:var(--surface-2); border:0; border-radius:8px; padding:.5rem .55rem; min-height:2.4rem}
+.lv-head .num{font-family:var(--mono); font-size:var(--step--1); color:var(--cool)}
+.lv-head .nm{font-family:var(--display); font-weight:600; font-size:.95rem; flex:1 1 auto; min-width:0}
+.lv-head .cnt{font-family:var(--mono); font-size:.72rem; color:var(--muted); font-variant-numeric:tabular-nums; display:flex; align-items:center; gap:.3rem}
+.lv-body{display:flex; flex-direction:column; gap:2px; padding:.3rem 0 .35rem}
+/* Comfortable tap targets: the row is 2.75rem tall (44px) on touch. */
+.qbtn{display:flex; align-items:center; gap:.55rem; width:100%; text-align:left; background:none; border:0; border-radius:8px; padding:.55rem .5rem; min-height:2.75rem; font-size:.86rem; color:var(--muted); line-height:1.3}
+.qbtn:hover{background:var(--surface-2); color:var(--fg)}
+.qbtn.sel{background:var(--cool-soft); color:var(--fg); font-weight:500}
+.dot{width:.6rem; height:.6rem; border-radius:999px; border:1.5px solid var(--line-strong); flex:0 0 auto}
+.dot.ok{background:var(--ok); border-color:var(--ok)}
+.dot.try{background:var(--warn); border-color:var(--warn)}
+.qbtn .lbl{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+.stage{padding:0; overflow:hidden}
+.qhead{padding:.9rem 1.1rem .7rem; border-bottom:1px solid var(--line); display:flex; gap:.7rem; align-items:flex-start; flex-wrap:wrap}
+.lvchip{font-family:var(--mono); font-size:.72rem; letter-spacing:.04em; text-transform:uppercase; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:.18rem .55rem; white-space:nowrap}
+.qhead h2{font-size:var(--step-2); font-weight:700; flex:1 1 14rem; min-width:0}
+.qtext{padding:.85rem 1.1rem 0; max-width:52rem}
+.cols{margin-top:.5rem; font-family:var(--mono); font-size:var(--step--1); color:var(--muted); display:flex; gap:.45rem; flex-wrap:wrap; align-items:center}
+.note{font-size:.84rem; color:var(--muted); display:flex; gap:.35rem; align-items:flex-start; margin-top:.4rem}
+.editor{padding:.85rem 1.1rem 0}
+.codewrap{position:relative; background:var(--code-bg); border-radius:10px; border:1px solid var(--code-line); overflow:hidden}
+.codebar{display:flex; align-items:center; gap:.6rem; padding:.35rem .6rem; background:var(--code-band); border-bottom:1px solid var(--code-line)}
+.codebar .t{font-family:var(--mono); font-size:.72rem; color:#8FA3AD; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap}
+.codebar .hint{overflow:hidden; text-overflow:ellipsis; min-width:0}
+.codebar .sp{flex:1 1 auto}
+.codestack{position:relative}
+/* The highlighter and the textarea must lay text out identically, or the
+   caret drifts away from the characters. Same box, same wrap, same metrics;
+   only the textarea scrolls, and the highlighter follows it. */
+pre.hl{margin:0; position:absolute; inset:0; pointer-events:none; overflow:auto; scrollbar-width:none;
+  font-family:var(--mono); font-size:.94rem; line-height:1.6; padding:.85rem .9rem; tab-size:2;
+  white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; color:var(--code-fg)}
+pre.hl::-webkit-scrollbar{width:0; height:0}
+pre.hl .kw{color:var(--kw)} pre.hl .st{color:var(--st)} pre.hl .cm{color:var(--cm); font-style:italic}
+pre.hl .fn{color:var(--fn)} pre.hl .nu{color:var(--nu)}
+textarea#sql{position:relative; display:block; width:100%; min-height:10rem; resize:vertical; background:transparent;
+  color:transparent; caret-color:var(--code-fg); border:0; outline:0;
+  font-family:var(--mono); font-size:.94rem; line-height:1.6; padding:.85rem .9rem; tab-size:2; z-index:1;
+  white-space:pre-wrap; overflow-wrap:break-word; word-break:normal}
+textarea#sql::placeholder{color:#5D727C}
+textarea#sql::selection{background:rgba(111,195,207,.32)}
+/* Primary action leads. The keys hint sits with the secondary buttons as a
+   quiet chip instead of being pushed to the far edge by a spacer. */
+.actions{display:flex; gap:.55rem; flex-wrap:wrap; align-items:center; padding:.7rem 1.1rem 1rem}
+.btn{border-radius:9px; border:1px solid transparent; padding:.6rem 1.15rem; min-height:2.6rem; font-weight:500; font-size:.94rem; background:var(--cool); color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:var(--surface); color:var(--fg); border-color:var(--line-strong)}
+.btn.sec:hover{border-color:var(--cool); color:var(--cool); filter:none}
+.btn:disabled{opacity:.5; cursor:not-allowed; filter:none}
+.kb{font-family:var(--mono); font-size:.72rem; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:.2rem .55rem; background:var(--surface-2)}
+@media (max-width:880px){
+  /* Keep the actions reachable: a sticky bar along the bottom edge, padded
+     clear of the phone's own bar. */
+  .actions{position:sticky; bottom:0; z-index:5; background:var(--surface); border-top:1px solid var(--line);
+    padding:.6rem max(1.1rem, env(safe-area-inset-right, 0px)) calc(.6rem + env(safe-area-inset-bottom, 0px)) max(1.1rem, env(safe-area-inset-left, 0px))}
+  .btn{flex:1 1 7rem}
+  .actions .kb{flex:1 1 100%; order:9; text-align:center}
+}
+
+.result{margin:0 1.1rem 1rem; border-left:4px solid var(--line-strong); background:var(--surface-2); border-radius:0 10px 10px 0; padding:.75rem .9rem}
+.result h3{font-size:1rem; display:flex; align-items:center; gap:.5rem; margin-bottom:.4rem}
+.result p{font-size:.92rem; color:var(--muted); max-width:52rem}
+.result.ok{border-color:var(--ok); background:var(--ok-soft)}
+.result.warn{border-color:var(--warn); background:var(--warn-soft)}
+.result.bad{border-color:var(--bad); background:var(--bad-soft)}
+.result pre{margin:.55rem 0 0; background:var(--code-bg); color:var(--code-fg); border-radius:8px; padding:.6rem .7rem; overflow-x:auto; font-family:var(--mono); font-size:.85rem; white-space:pre-wrap}
+.tblwrap{overflow-x:auto; margin-top:.6rem; border:1px solid var(--line); border-radius:9px; background:var(--surface)}
+table.res{border-collapse:collapse; font-family:var(--mono); font-size:.84rem; width:100%}
+table.res th,table.res td{padding:.3rem .6rem; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap}
+/* Wide tables scroll, so the header row stays in view. */
+table.res thead th{position:sticky; top:0; z-index:1}
+table.res th{background:var(--surface-2); color:var(--muted); font-weight:600; text-transform:uppercase; font-size:.7rem; letter-spacing:.05em}
+table.res td.num{text-align:right; font-variant-numeric:tabular-nums}
+table.res tbody tr.alt td{background:var(--surface-2)}
+table.res tbody tr:hover td{background:var(--cool-soft)}
+table.res tr:last-child td{border-bottom:0}
+svg.ico{vertical-align:-1px; color:var(--muted)}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.nul{color:var(--muted); font-style:italic}
+.cap{font-size:.8rem; color:var(--muted); font-family:var(--mono); margin-top:.3rem}
+.plan{margin:.5rem 0 0; background:var(--code-bg); color:var(--code-fg); border-radius:8px; padding:.6rem .7rem; overflow-x:auto; font-family:var(--mono); font-size:.82rem; white-space:pre}
+
+.datapanel{display:flex; flex-direction:column; gap:.7rem}
+.dsec{padding:.7rem .85rem}
+.dsec h3{font-size:.95rem; font-family:var(--display); display:flex; align-items:center; gap:.45rem}
+.dsec h3 .rowsof{font-family:var(--mono); font-size:.72rem; color:var(--muted); font-weight:400}
+.schema{margin:.5rem 0 0; background:var(--code-bg); color:var(--code-fg); border-radius:8px; padding:.6rem .7rem; overflow-x:auto; font-family:var(--mono); font-size:.72rem; line-height:1.5; max-height:15rem; white-space:pre}
+.tabs{display:flex; gap:.3rem; flex-wrap:wrap; margin-top:.5rem}
+.tab{background:var(--surface-2); border:1px solid transparent; border-radius:7px; padding:.2rem .5rem; font-family:var(--mono); font-size:.74rem; color:var(--muted)}
+.tab.on{background:var(--cool-soft); border-color:var(--cool); color:var(--fg)}
+details.note2{border:1px solid var(--line); border-radius:9px; padding:.5rem .7rem; background:var(--surface-2)}
+details.note2 summary{cursor:pointer; font-family:var(--display); font-weight:600; font-size:.92rem}
+details.note2 p{font-size:.85rem; color:var(--muted); margin-top:.45rem}
+details.note2 ul{margin:.45rem 0 0; padding-left:1.1rem; font-size:.85rem; color:var(--muted)}
+details.note2 li{margin-bottom:.25rem}
+
+.footer{max-width:110rem; margin:1.6rem auto 0; font-size:.82rem; color:var(--muted); display:flex; gap:.8rem; flex-wrap:wrap}
+.footer code{color:var(--fg)}
+.toast{position:fixed; left:50%; bottom:1.2rem; transform:translateX(-50%) translateY(200%); background:var(--fg); color:var(--bg); border-radius:10px; padding:.6rem 1rem; font-size:.9rem; box-shadow:var(--shadow); transition:transform .28s, opacity .28s; z-index:40; max-width:min(90vw,32rem); opacity:0; visibility:hidden; pointer-events:none}
+.toast.on{transform:translateX(-50%) translateY(0); opacity:1; visibility:visible}
+@media (prefers-reduced-motion: reduce){*{transition:none!important; animation:none!important}}
+</style>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><h1>DATALABS</h1><span class="tag">Latihan SQL</span><span class="tag engine">PostgreSQL</span></div>
+    <div class="spacer"></div>
+    <a class="ghost linklike" href="peta-belajar-sql.html">Peta belajar</a>
+    <div class="progwrap">
+      <div class="progbar"><div class="progfill" id="progfill"></div></div>
+      <span class="prognum" id="prognum">0 / 41</span>
+    </div>
+    <button class="ghost" id="btnreset" type="button">Ulangi dari awal</button>
+  </div>
+</header>
+
+<main class="shell">
+  <nav class="rail panel is-rail" aria-label="Daftar soal">
+    <div class="panel-head">Daftar soal</div>
+    <div id="railbody" style="display:flex;flex-direction:column;gap:.4rem"></div>
+  </nav>
+
+  <section class="stage panel" id="stage">
+    <div class="editor" style="padding-top:1.1rem"><p class="kb" id="bootmsg">Menyiapkan PostgreSQL di peramban…</p></div>
+  </section>
+
+  <aside class="datapanel">
+    <div class="panel">
+      <div class="panel-head">Tabel contoh</div>
+      <div class="dsec">
+        <h3>Skema <span class="rowsof" id="rowcounts"></span></h3>
+        <pre class="schema" id="schema"></pre>
+        <div class="tabs" id="tabs"></div>
+        <div class="tblwrap" id="preview"></div>
+        <p class="cap" id="previewcap"></p>
+      </div>
+    </div>
+    <details class="note2">
+      <summary>Kenapa jawabanku diperiksa dua kali?</summary>
+      <p>Setiap kali kamu menekan Periksa, query-mu dijalankan pada dua basis data berbeda: yang kamu lihat di samping, dan satu lagi yang datanya sudah diubah (kota dipindah, harga naik, bulan bergeser, satu pelanggan ditambah).</p>
+      <ul>
+        <li><b>Lolos dua-duanya</b> — query-nya benar-benar menghitung.</li>
+        <li><b>Lolos satu saja</b> — kemungkinan besar ada angka, nama, atau tanggal yang ditulis langsung, padahal seharusnya diambil dari kolom.</li>
+        <li><b>Tidak lolos dua-duanya</b> — hasilnya belum sesuai. Bandingkan dengan tabel harapan yang muncul.</li>
+      </ul>
+    </details>
+    <details class="note2">
+      <summary>Aturan main</summary>
+      <ul>
+        <li>Basis datanya fiktif: penjualan ritel kecil, 13 pelanggan, 8 produk.</li>
+        <li>Soal tingkat 5 berjalan di basis data besar (sekitar 6.000 pesanan) supaya indeks dan rencana eksekusi bermakna.</li>
+        <li>Setiap jawaban dijalankan di salinan sekali pakai, jadi tabel tidak pernah berubah walau kamu menulis <code>COMMIT</code>.</li>
+        <li>Kemajuan disimpan di peramban ini saja. Tingkat berikutnya terbuka setelah semua soal tingkat itu selesai.</li>
+      </ul>
+    </details>
+  </aside>
+</main>
+
+<div class="footer">
+  <span><b>DATALABS</b> · Latihan SQL. Mesin: <code>PostgreSQL</code> lewat <code>PGlite</code>, dijalankan di peramban.</span>
+  <span id="footverify"></span>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+const BANK = {"schema":"CREATE TABLE pelanggan (\n  id        integer GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n  nama      text NOT NULL,\n  kota      text,\n  bergabung date NOT NULL\n);\n\nCREATE TABLE produk (\n  id       integer GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n  nama     text NOT NULL UNIQUE,\n  kategori text NOT NULL,\n  harga    numeric(12,2) NOT NULL CHECK (harga > 0)\n);\n\nCREATE TABLE pesanan (\n  id           integer GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n  pelanggan_id integer NOT NULL REFERENCES pelanggan(id),\n  tanggal      date NOT NULL,\n  status       text NOT NULL,\n  total        bigint NOT NULL CHECK (total >= 0)\n);\n\nCREATE TABLE item_pesanan (\n  pesanan_id   integer NOT NULL REFERENCES pesanan(id),\n  produk_id    integer NOT NULL REFERENCES produk(id),\n  jumlah       integer NOT NULL CHECK (jumlah > 0),\n  harga_satuan numeric(12,2),\n  PRIMARY KEY (pesanan_id, produk_id)\n);","fixtures":{"A":"INSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (1, 'Andi Pratama', 'Jakarta', '2025-01-15');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (2, 'Bunga Lestari', 'Bandung', '2025-02-03');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (3, 'Citra Wijaya', 'Surabaya', '2025-02-20');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (4, 'Dimas Nugroho', 'Jakarta', '2025-03-11');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (5, 'Endah Safitri', 'Medan', '2025-04-02');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (6, 'Fajar Ramadhan', 'Bandung', '2025-05-19');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (7, 'Gita Permata', 'Surabaya', '2025-06-08');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (8, 'Hadi Susanto', 'Yogyakarta', '2025-07-27');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (9, 'Indah Cahyani', 'Jakarta', '2025-08-14');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (10, 'Joko Setiawan', 'Medan', '2025-09-30');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (11, 'Kartika Sari', 'Bandung', '2025-10-05');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (12, 'Lukman Hakim', NULL, '2025-11-22');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (13, 'O''Brien', 'Surabaya', '2025-12-01');\nINSERT INTO produk (id, nama, kategori, harga) VALUES (1, 'Kopi Arabika 250g', 'Minuman', 78000);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (2, 'Kopi Robusta 250g', 'Minuman', 52000);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (3, 'Teh Hijau 100g', 'Minuman', 45000);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (4, 'Kaos Polos', 'Pakaian', 95000);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (5, 'Kemeja Flanel', 'Pakaian', 175000);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (6, 'Sepatu Lari', 'Alas Kaki', 480000);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (7, 'Sandal Jepit', 'Alas Kaki', 32000);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (8, 'Tumbler Stainless', 'Peralatan', 140000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (1, 1, '2025-11-05', 'selesai', 201000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (2, 2, '2025-11-12', 'selesai', 159000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (3, 3, '2025-11-21', 'batal', 480000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (4, 1, '2025-12-02', 'selesai', 218000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (5, 4, '2025-12-09', 'selesai', 320000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (6, 5, '2025-12-15', 'selesai', 187000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (7, 9, '2025-12-20', 'selesai', 760000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (8, 2, '2025-12-28', 'proses', 32000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (9, 6, '2026-02-04', 'selesai', 227000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (10, 1, '2026-02-11', 'selesai', 175000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (11, 7, '2026-02-18', 'batal', 140000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (12, 8, '2026-02-25', 'selesai', 1055000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (13, 9, '2026-03-03', 'selesai', 52000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (14, 2, '2026-03-10', 'selesai', 374000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (15, 10, '2026-03-17', 'proses', 90000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (16, 3, '2026-03-24', 'selesai', 363000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (17, 13, '2026-06-13', 'selesai', 227000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (18, 2, '2026-07-05', 'selesai', 480000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (19, 13, '2026-08-21', 'selesai', 760000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (20, 5, '2026-03-28', 'selesai', 56000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (21, 4, '2026-03-30', 'selesai', 142000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (22, 3, '2026-04-02', 'selesai', 445000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (1, 1, 2, 78000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (1, 3, 1, 45000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (2, 4, 1, 95000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (2, 7, 2, 32000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (3, 6, 1, 480000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (4, 8, 1, 140000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (4, 1, 1, 78000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (5, 5, 2, 175000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (6, 3, 3, 45000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (6, 2, 1, 52000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (7, 6, 1, 480000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (7, 8, 2, 140000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (8, 7, 1, 32000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (9, 1, 1, 78000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (9, 2, 2, 52000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (9, 3, 1, 45000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (10, 5, 1, 175000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (11, 8, 1, 140000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (12, 6, 2, 480000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (12, 4, 1, 95000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (13, 2, 1, 52000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (14, 1, 3, 78000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (14, 8, 1, 140000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (15, 3, 2, 45000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (15, 7, 1, NULL);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (16, 7, 4, 32000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (16, 4, 2, 95000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (16, 3, 1, 45000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (17, 5, 1, 175000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (17, 2, 1, 52000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (18, 6, 1, 480000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (19, 6, 1, 480000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (19, 8, 2, 140000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (20, 2, 1, 52000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (20, 3, 1, 45000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (21, 1, 1, 78000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (21, 7, 2, 32000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (22, 5, 2, 175000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (22, 4, 1, 95000);\nSELECT setval(pg_get_serial_sequence('pelanggan','id'), (SELECT MAX(id) FROM pelanggan));\nSELECT setval(pg_get_serial_sequence('produk','id'), (SELECT MAX(id) FROM produk));\nSELECT setval(pg_get_serial_sequence('pesanan','id'), (SELECT MAX(id) FROM pesanan));","B":"INSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (1, 'Andi Pratama', 'Medan', '2025-02-15');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (2, 'Bunga Lestari', 'Jakarta', '2025-03-03');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (3, 'Citra Wijaya', 'Bandung', '2025-03-20');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (4, 'Dimas Nugroho', 'Surabaya', '2025-04-11');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (5, 'Endah Safitri', 'Jakarta', '2025-05-02');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (6, 'Fajar Ramadhan', 'Medan', '2025-06-19');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (7, 'Gita Permata', 'Semarang', '2025-07-08');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (8, 'Hadi Susanto', 'Makassar', '2025-08-27');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (9, 'Indah Cahyani', 'Surabaya', '2025-09-14');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (10, 'Joko Setiawan', 'Jakarta', '2025-10-30');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (11, 'Kartika Sari', NULL, '2025-11-05');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (12, 'Lukman Hakim', 'Yogyakarta', '2025-12-22');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (13, 'O''Brien', NULL, '2026-01-01');\nINSERT INTO pelanggan (id, nama, kota, bergabung) VALUES (14, 'Maya Anggraini', 'Bandung', '2026-02-09');\nINSERT INTO produk (id, nama, kategori, harga) VALUES (1, 'Kopi Arabika 250g', 'Minuman', 117000);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (2, 'Kopi Robusta 250g', 'Minuman', 78000);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (3, 'Teh Hijau 100g', 'Minuman', 67500);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (4, 'Kaos Polos', 'Pakaian', 142500);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (5, 'Kemeja Flanel', 'Pakaian', 262500);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (6, 'Sepatu Lari', 'Alas Kaki', 720000);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (7, 'Sandal Jepit', 'Alas Kaki', 48000);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (8, 'Tumbler Stainless', 'Peralatan', 210000);\nINSERT INTO produk (id, nama, kategori, harga) VALUES (9, 'Topi Baseball', 'Pakaian', 88000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (1, 1, '2025-12-05', 'selesai', 301500);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (2, 2, '2025-12-12', 'selesai', 477000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (3, 3, '2025-12-21', 'batal', 720000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (4, 1, '2026-01-02', 'selesai', 654000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (5, 4, '2026-01-09', 'selesai', 480000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (6, 5, '2026-01-15', 'selesai', 561000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (7, 9, '2026-01-20', 'selesai', 1140000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (8, 2, '2026-01-28', 'proses', 96000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (9, 6, '2026-03-04', 'selesai', 2500500);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (10, 1, '2026-03-11', 'selesai', 525000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (11, 7, '2026-03-18', 'batal', 210000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (12, 8, '2026-03-25', 'selesai', 3165000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (13, 9, '2026-04-03', 'selesai', 78000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (14, 2, '2026-04-10', 'selesai', 702000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (15, 10, '2026-04-17', 'proses', 135000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (16, 3, '2026-04-24', 'selesai', 1089000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (17, 13, '2026-07-13', 'selesai', 340500);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (18, 2, '2026-08-05', 'selesai', 1440000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (19, 13, '2026-09-21', 'selesai', 1140000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (20, 5, '2026-04-28', 'selesai', 84000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (21, 4, '2026-04-30', 'selesai', 213000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (22, 3, '2026-05-02', 'selesai', 1335000);\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total) VALUES (23, 14, '2026-03-16', 'selesai', 0);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (1, 1, 2, 117000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (1, 3, 1, 67500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (2, 4, 2, 142500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (2, 7, 4, 48000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (3, 6, 1, 720000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (4, 8, 2, 210000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (4, 1, 2, 117000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (5, 5, 2, 262500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (6, 3, 6, 67500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (6, 2, 2, 78000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (7, 6, 1, 720000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (7, 8, 2, 210000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (8, 7, 2, 48000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (9, 1, 1, 117000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (9, 2, 2, 78000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (9, 3, 1, 67500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (10, 5, 2, 262500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (11, 8, 1, 210000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (12, 6, 4, 720000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (12, 4, 2, 142500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (13, 2, 1, 78000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (14, 1, 6, 117000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (15, 3, 2, 67500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (15, 7, 1, NULL);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (16, 7, 8, 48000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (16, 4, 4, 142500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (16, 3, 2, 67500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (17, 5, 1, 262500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (17, 2, 1, 78000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (18, 6, 2, 720000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (19, 6, 1, 720000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (19, 8, 2, 210000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (20, 2, 2, 78000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (20, 3, 2, 67500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (21, 1, 1, 117000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (21, 7, 2, 48000);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (22, 5, 4, 262500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (22, 4, 2, 142500);\nINSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan) VALUES (9, 6, 3, 720000);\nSELECT setval(pg_get_serial_sequence('pelanggan','id'), (SELECT MAX(id) FROM pelanggan));\nSELECT setval(pg_get_serial_sequence('produk','id'), (SELECT MAX(id) FROM produk));\nSELECT setval(pg_get_serial_sequence('pesanan','id'), (SELECT MAX(id) FROM pesanan));"},"big":"\nINSERT INTO pelanggan (id, nama, kota, bergabung)\nSELECT 1000 + g, 'Pelanggan ' || g,\n       (ARRAY['Jakarta','Bandung','Surabaya','Medan','Semarang','Makassar','Yogyakarta','Palembang'])[1 + (g % 8)],\n       DATE '2022-01-01' + ((g * 17) % 1200)\nFROM generate_series(1, 400) g;\n\nINSERT INTO produk (id, nama, kategori, harga)\nSELECT 1000 + g, 'Produk ' || g,\n       (ARRAY['Minuman','Pakaian','Alas Kaki','Peralatan','Elektronik'])[1 + (g % 5)],\n       (5000 + g * 137)::numeric(12,2)\nFROM generate_series(1, 60) g;\n\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total)\nSELECT 1000 + g,\n       1000 + (1 + (g % 400)),\n       DATE '2022-01-01' + ((g * 29) % 1460),\n       (ARRAY['selesai','selesai','selesai','proses','batal'])[1 + (g % 5)],\n       (50000 + (g * 7919) % 5000000)::bigint\nFROM generate_series(1, 6000) g;\n\nSELECT setval(pg_get_serial_sequence('pelanggan','id'), 1400);\nSELECT setval(pg_get_serial_sequence('produk','id'), 1060);\nSELECT setval(pg_get_serial_sequence('pesanan','id'), 1000 + 6000);\n\nANALYZE pelanggan;\nANALYZE produk;\nANALYZE pesanan;\n","counts":{"A":{"pelanggan":13,"produk":8,"pesanan":22,"item_pesanan":39},"B":{"pelanggan":14,"produk":9,"pesanan":23,"item_pesanan":39}},"questions":[{"id":"l1-kota-pelanggan","level":1,"judul":"Kota mana saja yang terpakai?","tanya":"Tampilkan setiap kota tempat pelanggan berada, masing-masing sekali. Pelanggan yang kotanya belum diisi tetap ikut.","kunci":"SELECT DISTINCT kota FROM pelanggan","sel":["kota"],"hint":["Kolomnya `kota` di tabel `pelanggan`.","Satu kota muncul berkali-kali kalau tidak ada yang membuang kembar.","`DISTINCT` membuang baris kembar. Baris yang isinya `NULL` tetap ikut dan muncul sekali."],"verify":{"kind":"rows","ordered":false},"expect_a":[[null],["Bandung"],["Jakarta"],["Medan"],["Surabaya"],["Yogyakarta"]],"expect_b":[[null],["Bandung"],["Jakarta"],["Makassar"],["Medan"],["Semarang"],["Surabaya"],["Yogyakarta"]],"perf":null},{"id":"l1-kopi","level":1,"judul":"Produk kopi, termahal dulu","tanya":"Tampilkan `nama` dan `harga` produk yang namanya mengandung kata \"Kopi\", diurutkan dari harga tertinggi.","kunci":"SELECT nama, harga FROM produk WHERE nama LIKE '%Kopi%' ORDER BY harga DESC","sel":["nama","harga"],"hint":["Pencarian pola memakai `LIKE`, dengan `%` sebagai pengganti apa pun.","Pola \"mengandung Kopi\" adalah `'%Kopi%'`. Di Postgres ada juga `ILIKE` yang mengabaikan besar-kecil huruf.","Urutkan turun: `ORDER BY harga DESC`."],"verify":{"kind":"rows","ordered":true},"expect_a":[["Kopi Arabika 250g",78000.0],["Kopi Robusta 250g",52000.0]],"expect_b":[["Kopi Arabika 250g",117000.0],["Kopi Robusta 250g",78000.0]],"perf":null},{"id":"l1-bukan-selesai","level":1,"judul":"Berapa pesanan yang tidak selesai?","tanya":"Hitung banyaknya pesanan yang statusnya bukan 'selesai'. Jawaban: satu angka.","kunci":"SELECT COUNT(*) AS jumlah FROM pesanan WHERE status <> 'selesai'","sel":["jumlah"],"hint":["Saring dulu dengan `WHERE`, baru hitung.","\"Tidak sama dengan\" ditulis `<>` (boleh juga `!=`).","Semua status terisi, jadi tidak ada baris kosong yang perlu dikhawatirkan di sini."],"verify":{"kind":"scalar"},"expect_a":[4],"expect_b":[4],"perf":null},{"id":"l1-kota-kosong","level":1,"judul":"Pelanggan tanpa kota","tanya":"Hitung berapa pelanggan yang kolom kotanya belum diisi. Jawaban: satu angka.","kunci":"SELECT COUNT(*) AS jumlah FROM pelanggan WHERE kota IS NULL","sel":["jumlah"],"hint":["\"Belum diisi\" bukan teks kosong dan bukan angka nol. Nilainya `NULL`.","`= NULL` tidak pernah benar. Pakai `IS NULL`."],"verify":{"kind":"scalar"},"expect_a":[1],"expect_b":[2],"perf":null},{"id":"l1-urutan-pesanan","level":1,"judul":"Pesanan besar, terbesar dulu","tanya":"Tampilkan `tanggal` dan `total` pesanan yang totalnya minimal 400000, dari total terbesar.","kunci":"SELECT tanggal, total FROM pesanan WHERE total >= 400000 ORDER BY total DESC","sel":["tanggal","total"],"hint":["Bandingkan kolom `total` dengan 400000 memakai `>=`.","Kolom `tanggal` bertipe `date`, jadi bisa dibandingkan sebagai tanggal, bukan teks."],"verify":{"kind":"rows","ordered":true},"expect_a":[["2026-02-25",1055000],["2025-12-20",760000],["2026-08-21",760000],["2025-11-21",480000],["2026-07-05",480000],["2026-04-02",445000]],"expect_b":[["2026-03-25",3165000],["2026-03-04",2500500],["2026-08-05",1440000],["2026-05-02",1335000],["2026-01-20",1140000],["2026-09-21",1140000],["2026-04-24",1089000],["2025-12-21",720000],["2026-04-10",702000],["2026-01-02",654000],["2026-01-15",561000],["2026-03-11",525000],["2026-01-09",480000],["2025-12-12",477000]],"perf":null},{"id":"l1-bulan-desember","level":1,"judul":"Pesanan Desember 2025","tanya":"Hitung pesanan yang tanggalnya di bulan Desember 2025. Jawaban: satu angka.","kunci":"SELECT COUNT(*) AS jumlah FROM pesanan WHERE tanggal BETWEEN DATE '2025-12-01' AND DATE '2025-12-31'","sel":["jumlah"],"hint":["`tanggal` bertipe `date`; tulis tanggalnya sebagai `DATE '2025-12-01'`.","`BETWEEN a AND b` sama dengan `>= a AND <= b`."],"verify":{"kind":"scalar"},"expect_a":[5],"expect_b":[3],"perf":null},{"id":"l1-pelanggan-kota","level":1,"judul":"Sebaran pelanggan per kota","tanya":"Hitung jumlah pelanggan per kota. Yang kotanya belum diisi tetap dihitung, dengan nama kota 'Belum diisi'. Urutkan dari jumlah terbanyak lalu nama kota menaik.","kunci":"SELECT COALESCE(kota, 'Belum diisi') AS kota, COUNT(*) AS jumlah\nFROM pelanggan GROUP BY kota ORDER BY jumlah DESC, kota ASC","sel":["kota","jumlah"],"hint":["Hitung per kelompok dengan `GROUP BY kota` dan `COUNT(*)`.","`COALESCE(kota, 'Belum diisi')` mengganti nilai kosong dengan teks pengganti.","`ORDER BY jumlah DESC, kota ASC` mengurutkan memakai hasil hitungannya."],"verify":{"kind":"rows","ordered":true},"expect_a":[["Bandung",3],["Jakarta",3],["Surabaya",3],["Medan",2],["Belum diisi",1],["Yogyakarta",1]],"expect_b":[["Jakarta",3],["Bandung",2],["Belum diisi",2],["Medan",2],["Surabaya",2],["Makassar",1],["Semarang",1],["Yogyakarta",1]],"perf":null},{"id":"l1-teks-kutip","level":1,"judul":"Nama yang mengandung tanda kutip","tanya":"Tampilkan nama pelanggan yang namanya mengandung tanda kutip tunggal ('). Urut menaik.","kunci":"SELECT nama FROM pelanggan WHERE nama LIKE '%''%' ORDER BY nama","sel":["nama"],"hint":["Di dalam teks yang dibatasi kutip tunggal, satu kutip tunggal ditulis dua kali.","Jadi polanya menjadi `'%''%'`."],"verify":{"kind":"rows","ordered":true},"expect_a":[["O'Brien"]],"expect_b":[["O'Brien"]],"perf":null},{"id":"l2-ringkas-kota","level":2,"judul":"Jumlah dan nilai pesanan per kota","tanya":"Untuk tiap kota pelanggan, tampilkan banyak pesanan dan jumlah nilainya. Pelanggan tanpa kota masuk kelompok 'Belum diisi'. Ikutkan semua status. Urutkan dari nilai terbesar.","kunci":"SELECT COALESCE(p.kota, 'Belum diisi') AS kota,\n       COUNT(*) AS jumlah_pesanan,\n       SUM(o.total) AS nilai\nFROM pelanggan p JOIN pesanan o ON o.pelanggan_id = p.id\nGROUP BY p.kota ORDER BY nilai DESC, kota ASC","sel":["kota","jumlah_pesanan","nilai"],"hint":["Gabungkan `pelanggan` dengan `pesanan` memakai `JOIN ... ON`.","`JOIN` biasa hanya menyisakan pasangan yang cocok.","`SUM(o.total)` menjumlahkan kolom dari tabel pesanan."],"verify":{"kind":"rows","ordered":true},"expect_a":[["Surabaya",6,2415000],["Jakarta",7,1868000],["Bandung",5,1272000],["Yogyakarta",1,1055000],["Medan",3,333000]],"expect_b":[["Medan",4,3981000],["Jakarta",7,3495000],["Makassar",1,3165000],["Bandung",4,3144000],["Surabaya",4,1911000],["Belum diisi",2,1480500],["Semarang",1,210000]],"perf":null},{"id":"l2-tanpa-pesanan","level":2,"judul":"Pelanggan yang belum pernah memesan","tanya":"Tampilkan `id` dan `nama` pelanggan yang belum punya satu pun pesanan, urut menurut id.","kunci":"SELECT p.id, p.nama FROM pelanggan p\nLEFT JOIN pesanan o ON o.pelanggan_id = p.id\nWHERE o.id IS NULL ORDER BY p.id","sel":["id","nama"],"hint":["`JOIN` biasa menyembunyikan pelanggan tanpa pesanan — justru itu yang dicari.","`LEFT JOIN` menyisakan semua baris kiri; yang tanpa pasangan mendapat `NULL` di kolom kanan.","Saring dengan `WHERE o.id IS NULL`."],"verify":{"kind":"rows","ordered":true},"expect_a":[[11,"Kartika Sari"],[12,"Lukman Hakim"]],"expect_b":[[11,"Kartika Sari"],[12,"Lukman Hakim"]],"perf":null},{"id":"l2-pelanggan-aktif","level":2,"judul":"Pelanggan dengan dua pesanan atau lebih","tanya":"Tampilkan `nama` pelanggan dan banyaknya pesanan, hanya yang pesanannya dua atau lebih. Urut dari terbanyak.","kunci":"SELECT p.nama, COUNT(*) AS jumlah FROM pelanggan p\nJOIN pesanan o ON o.pelanggan_id = p.id\nGROUP BY p.id, p.nama HAVING COUNT(*) >= 2 ORDER BY jumlah DESC, p.nama ASC","sel":["nama","jumlah"],"hint":["Urutan kerja: `WHERE` dulu, lalu `GROUP BY`, lalu `HAVING`.","Syarat pada hasil hitungan tidak boleh di `WHERE`; tempatnya di `HAVING`."],"verify":{"kind":"rows","ordered":true},"expect_a":[["Bunga Lestari",4],["Andi Pratama",3],["Citra Wijaya",3],["Dimas Nugroho",2],["Endah Safitri",2],["Indah Cahyani",2],["O'Brien",2]],"expect_b":[["Bunga Lestari",4],["Andi Pratama",3],["Citra Wijaya",3],["Dimas Nugroho",2],["Endah Safitri",2],["Indah Cahyani",2],["O'Brien",2]],"perf":null},{"id":"l2-harga-item","level":2,"judul":"Baris item: semua, dan yang harganya tercatat","tanya":"Dari `item_pesanan`, tampilkan dua angka: banyaknya baris seluruhnya, dan banyaknya baris yang harga satuannya tercatat.","kunci":"SELECT COUNT(*) AS baris, COUNT(harga_satuan) AS ada_harga FROM item_pesanan","sel":["baris","ada_harga"],"hint":["`COUNT(*)` menghitung baris, termasuk yang sebagian kolomnya kosong.","`COUNT(kolom)` menghitung hanya baris di mana kolom itu ada isinya.","Selisih keduanya adalah jumlah baris yang harganya belum tercatat."],"verify":{"kind":"scalar","cols":2},"expect_a":[39,38],"expect_b":[39,38],"perf":null},{"id":"l2-upper-kota","level":2,"judul":"Nama kota dalam huruf besar","tanya":"Tampilkan nama kota dalam huruf besar beserta jumlah pelanggannya. Pelanggan tanpa kota tidak diikutkan. Urut menurut nama kota.","kunci":"SELECT UPPER(kota) AS kota, COUNT(*) AS jumlah FROM pelanggan\nWHERE kota IS NOT NULL GROUP BY kota ORDER BY kota ASC","sel":["kota","jumlah"],"hint":["`UPPER(kota)` mengubah teks jadi huruf besar.","Buang pelanggan tanpa kota sebelum mengelompokkan."],"verify":{"kind":"rows","ordered":true},"expect_a":[["BANDUNG",3],["JAKARTA",3],["MEDAN",2],["SURABAYA",3],["YOGYAKARTA",1]],"expect_b":[["BANDUNG",2],["JAKARTA",3],["MAKASSAR",1],["MEDAN",2],["SEMARANG",1],["SURABAYA",2],["YOGYAKARTA",1]],"perf":null},{"id":"l2-jual-kategori","level":2,"judul":"Nilai penjualan per kategori","tanya":"Hitung nilai penjualan tiap kategori produk dari pesanan berstatus 'selesai'. Nilai satu baris item = jumlah kali harga satuan. Baris yang harga satuannya kosong tidak ikut dihitung. Urut menurut kategori.","kunci":"SELECT pr.kategori, SUM(it.jumlah * it.harga_satuan) AS nilai\nFROM item_pesanan it\nJOIN produk pr ON pr.id = it.produk_id\nJOIN pesanan o ON o.id = it.pesanan_id\nWHERE o.status = 'selesai' GROUP BY pr.kategori ORDER BY pr.kategori ASC","sel":["kategori","nilai"],"hint":["Butuh tiga tabel: item menentukan jumlah, produk menentukan kategori, pesanan menentukan status.","Nilai baris = `jumlah * harga_satuan`. Kalau harganya kosong, hasil kalinya kosong dan `SUM` melewatinya.","`harga_satuan` bertipe `numeric`, jadi hasilnya pecahan yang presisi."],"verify":{"kind":"rows","ordered":true},"expect_a":[["Alas Kaki",2656000.0],["Minuman",1251000.0],["Pakaian",1525000.0],["Peralatan",840000.0]],"expect_b":[["Alas Kaki",8592000.0],["Minuman",2838000.0],["Pakaian",3787500.0],["Peralatan",1260000.0]],"perf":null},{"id":"l2-union-pelanggan","level":2,"judul":"Gabungan dua kelompok pelanggan","tanya":"Tampilkan `id` dan `nama` pelanggan yang kotanya Medan, digabung dengan yang bergabung pada 2025-10-01 atau setelahnya. Tiap orang muncul sekali, urut menurut nama.","kunci":"SELECT id, nama FROM pelanggan WHERE kota = 'Medan'\nUNION\nSELECT id, nama FROM pelanggan WHERE bergabung >= DATE '2025-10-01'\nORDER BY nama ASC","sel":["id","nama"],"hint":["Dua hasil disatukan dengan `UNION`.","`UNION` membuang baris kembar; `UNION ALL` membiarkannya.","Satu `ORDER BY` di akhir mengurutkan hasil gabungannya."],"verify":{"kind":"rows","ordered":true},"expect_a":[[5,"Endah Safitri"],[10,"Joko Setiawan"],[11,"Kartika Sari"],[12,"Lukman Hakim"],[13,"O'Brien"]],"expect_b":[[1,"Andi Pratama"],[6,"Fajar Ramadhan"],[10,"Joko Setiawan"],[11,"Kartika Sari"],[12,"Lukman Hakim"],[14,"Maya Anggraini"],[13,"O'Brien"]],"perf":null},{"id":"l2-stringagg","level":2,"judul":"Daftar nama per kota dalam satu baris","tanya":"Tampilkan tiap kota dan daftar nama pelanggannya dipisah koma, nama-nama itu urut menaik di dalam daftarnya. Pelanggan tanpa kota masuk 'Belum diisi'. Urut menurut nama kota.","kunci":"SELECT COALESCE(kota, 'Belum diisi') AS kota,\n       string_agg(nama, ', ' ORDER BY nama) AS anggota\nFROM pelanggan GROUP BY kota ORDER BY kota ASC","sel":["kota","anggota"],"hint":["`string_agg(nama, ', ')` menggabungkan teks beberapa baris menjadi satu.","Di dalam kurung boleh ada `ORDER BY` supaya isi daftarnya juga terurut."],"verify":{"kind":"rows","ordered":true},"expect_a":[["Bandung","Bunga Lestari, Fajar Ramadhan, Kartika Sari"],["Belum diisi","Lukman Hakim"],["Jakarta","Andi Pratama, Dimas Nugroho, Indah Cahyani"],["Medan","Endah Safitri, Joko Setiawan"],["Surabaya","Citra Wijaya, Gita Permata, O'Brien"],["Yogyakarta","Hadi Susanto"]],"expect_b":[["Bandung","Citra Wijaya, Maya Anggraini"],["Belum diisi","Kartika Sari, O'Brien"],["Jakarta","Bunga Lestari, Endah Safitri, Joko Setiawan"],["Makassar","Hadi Susanto"],["Medan","Andi Pratama, Fajar Ramadhan"],["Semarang","Gita Permata"],["Surabaya","Dimas Nugroho, Indah Cahyani"],["Yogyakarta","Lukman Hakim"]],"perf":null},{"id":"l2-filter","level":2,"judul":"Tiga hitungan dalam satu query","tanya":"Tampilkan tiga angka dalam satu baris: seluruh pesanan, yang berstatus 'selesai', dan yang 'batal'.","kunci":"SELECT COUNT(*) AS semua,\n       COUNT(*) FILTER (WHERE status = 'selesai') AS selesai,\n       COUNT(*) FILTER (WHERE status = 'batal') AS batal\nFROM pesanan","sel":["semua","selesai","batal"],"hint":["Menghitung dengan syarat bisa ditulis sebagai `COUNT(*) FILTER (WHERE syarat)`.","Cara lain memakai `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`, tetapi `FILTER` lebih terbaca."],"verify":{"kind":"scalar","cols":3},"expect_a":[22,18,2],"expect_b":[23,19,2],"perf":null},{"id":"l3-berjalan","level":3,"judul":"Total berjalan per bulan","tanya":"Hitung total pesanan tiap bulan, lalu jumlahkan berjalan dari bulan pertama. Urut menurut bulan menaik. Nama bulan berformat 'YYYY-MM'.","kunci":"WITH bulanan AS (\n  SELECT to_char(tanggal, 'YYYY-MM') AS bulan, SUM(total) AS nilai\n  FROM pesanan GROUP BY 1\n)\nSELECT bulan, nilai AS nilai_bulan,\n       SUM(nilai) OVER (ORDER BY bulan) AS total_berjalan\nFROM bulanan ORDER BY bulan","sel":["bulan","nilai_bulan","total_berjalan"],"hint":["`to_char(tanggal, 'YYYY-MM')` mengubah tanggal jadi teks bulan.","Hitung total per bulan di dalam `WITH ... AS (...)`, baru jumlahkan berjalan.","`SUM(nilai) OVER (ORDER BY bulan)` menjumlahkan dari baris pertama sampai baris ini."],"verify":{"kind":"rows","ordered":true},"expect_a":[["2025-11",840000,840000],["2025-12",1517000,2357000],["2026-02",1597000,3954000],["2026-03",1077000,5031000],["2026-04",445000,5476000],["2026-06",227000,5703000],["2026-07",480000,6183000],["2026-08",760000,6943000]],"expect_b":[["2025-12",1498500,1498500],["2026-01",2931000,4429500],["2026-03",6400500,10830000],["2026-04",2301000,13131000],["2026-05",1335000,14466000],["2026-07",340500,14806500],["2026-08",1440000,16246500],["2026-09",1140000,17386500]],"perf":null},{"id":"l3-tumbuh","level":3,"judul":"Selisih terhadap bulan sebelumnya","tanya":"Tampilkan total pesanan tiap bulan dan selisihnya terhadap bulan sebelumnya. Bulan pertama selisihnya kosong. Nama bulan berformat 'YYYY-MM', urut menaik.","kunci":"WITH bulanan AS (\n  SELECT to_char(tanggal, 'YYYY-MM') AS bulan, SUM(total) AS nilai\n  FROM pesanan GROUP BY 1\n)\nSELECT bulan, nilai, nilai - LAG(nilai) OVER (ORDER BY bulan) AS selisih\nFROM bulanan ORDER BY bulan","sel":["bulan","nilai","selisih"],"hint":["`LAG(kolom)` mengambil nilai dari baris sebelumnya di dalam urutan jendela.","Bulan pertama tidak punya baris sebelumnya, jadi `LAG` menghasilkan `NULL`."],"verify":{"kind":"rows","ordered":true},"expect_a":[["2025-11",840000,null],["2025-12",1517000,677000],["2026-02",1597000,80000],["2026-03",1077000,-520000],["2026-04",445000,-632000],["2026-06",227000,-218000],["2026-07",480000,253000],["2026-08",760000,280000]],"expect_b":[["2025-12",1498500,null],["2026-01",2931000,1432500],["2026-03",6400500,3469500],["2026-04",2301000,-4099500],["2026-05",1335000,-966000],["2026-07",340500,-994500],["2026-08",1440000,1099500],["2026-09",1140000,-300000]],"perf":null},{"id":"l3-peringkat-pesanan","level":3,"judul":"Nomor urut pesanan terbesar","tanya":"Beri nomor urut semua pesanan, dari total terbesar. Kalau totalnya sama, id yang lebih kecil dulu.","kunci":"SELECT id, total,\n       ROW_NUMBER() OVER (ORDER BY total DESC, id ASC) AS peringkat\nFROM pesanan ORDER BY peringkat","sel":["id","total","peringkat"],"hint":["Fungsi jendela memakai `OVER (...)`.","`ROW_NUMBER()` selalu memberi nomor berbeda; `RANK()` memberi nomor sama untuk nilai sama.","Susunan di dalam `OVER` menentukan urutannya."],"verify":{"kind":"rows","ordered":true},"expect_a":[[12,1055000,1],[7,760000,2],[19,760000,3],[3,480000,4],[18,480000,5],[22,445000,6],[14,374000,7],[16,363000,8],[5,320000,9],[9,227000,10],[17,227000,11],[4,218000,12],[1,201000,13],[6,187000,14],[10,175000,15],[2,159000,16],[21,142000,17],[11,140000,18],[15,90000,19],[20,56000,20],[13,52000,21],[8,32000,22]],"expect_b":[[12,3165000,1],[9,2500500,2],[18,1440000,3],[22,1335000,4],[7,1140000,5],[19,1140000,6],[16,1089000,7],[3,720000,8],[14,702000,9],[4,654000,10],[6,561000,11],[10,525000,12],[5,480000,13],[2,477000,14],[17,340500,15],[1,301500,16],[21,213000,17],[11,210000,18],[15,135000,19],[8,96000,20],[20,84000,21],[13,78000,22],[23,0,23]],"perf":null},{"id":"l3-dedup","level":3,"judul":"Pesanan terakhir tiap pelanggan","tanya":"Ambil satu pesanan terakhir untuk tiap pelanggan. Kalau ada dua di tanggal yang sama, ambil id yang lebih besar. Urut menurut id pelanggan.","kunci":"WITH bernomor AS (\n  SELECT pelanggan_id, id, tanggal, total,\n         ROW_NUMBER() OVER (PARTITION BY pelanggan_id\n                            ORDER BY tanggal DESC, id DESC) AS rn\n  FROM pesanan\n)\nSELECT pelanggan_id, id, tanggal, total FROM bernomor WHERE rn = 1\nORDER BY pelanggan_id","sel":["pelanggan_id","id","tanggal","total"],"hint":["Beri nomor di dalam tiap pelanggan, lalu ambil nomor satu.","`PARTITION BY pelanggan_id ORDER BY tanggal DESC, id DESC` menaruh yang terbaru di nomor satu.","Fungsi jendela tidak bisa disaring langsung di `WHERE`; bungkus dulu jadi CTE."],"verify":{"kind":"rows","ordered":true},"expect_a":[[1,10,"2026-02-11",175000],[2,18,"2026-07-05",480000],[3,22,"2026-04-02",445000],[4,21,"2026-03-30",142000],[5,20,"2026-03-28",56000],[6,9,"2026-02-04",227000],[7,11,"2026-02-18",140000],[8,12,"2026-02-25",1055000],[9,13,"2026-03-03",52000],[10,15,"2026-03-17",90000],[13,19,"2026-08-21",760000]],"expect_b":[[1,10,"2026-03-11",525000],[2,18,"2026-08-05",1440000],[3,22,"2026-05-02",1335000],[4,21,"2026-04-30",213000],[5,20,"2026-04-28",84000],[6,9,"2026-03-04",2500500],[7,11,"2026-03-18",210000],[8,12,"2026-03-25",3165000],[9,13,"2026-04-03",78000],[10,15,"2026-04-17",135000],[13,19,"2026-09-21",1140000],[14,23,"2026-03-16",0]],"perf":null},{"id":"l3-eksis","level":3,"judul":"Pelanggan yang pernah memesan","tanya":"Tampilkan nama pelanggan yang punya paling sedikit satu pesanan beserta banyaknya pesanan. Urut dari terbanyak, lalu nama.","kunci":"SELECT p.nama,\n       (SELECT COUNT(*) FROM pesanan o WHERE o.pelanggan_id = p.id) AS jumlah\nFROM pelanggan p\nWHERE EXISTS (SELECT 1 FROM pesanan o WHERE o.pelanggan_id = p.id)\nORDER BY jumlah DESC, p.nama ASC","sel":["nama","jumlah"],"hint":["`EXISTS` bernilai benar kalau subkueri mengembalikan paling sedikit satu baris.","Subkueri di `WHERE` boleh menyebut kolom dari tabel luar.","`EXISTS` berhenti begitu menemukan satu baris; `IN` harus menyusun seluruh daftarnya."],"verify":{"kind":"rows","ordered":true},"expect_a":[["Bunga Lestari",4],["Andi Pratama",3],["Citra Wijaya",3],["Dimas Nugroho",2],["Endah Safitri",2],["Indah Cahyani",2],["O'Brien",2],["Fajar Ramadhan",1],["Gita Permata",1],["Hadi Susanto",1],["Joko Setiawan",1]],"expect_b":[["Bunga Lestari",4],["Andi Pratama",3],["Citra Wijaya",3],["Dimas Nugroho",2],["Endah Safitri",2],["Indah Cahyani",2],["O'Brien",2],["Fajar Ramadhan",1],["Gita Permata",1],["Hadi Susanto",1],["Joko Setiawan",1],["Maya Anggraini",1]],"perf":null},{"id":"l3-berderet","level":3,"judul":"Bulan yang tidak punya pesanan","tanya":"Buat deret bulan dari bulan pesanan paling awal sampai paling akhir, lalu tampilkan bulan-bulan yang tidak punya satu pun pesanan. Format 'YYYY-MM', urut menaik.","kunci":"SELECT to_char(g, 'YYYY-MM') AS bulan\nFROM generate_series(\n       (SELECT date_trunc('month', MIN(tanggal)) FROM pesanan),\n       (SELECT date_trunc('month', MAX(tanggal)) FROM pesanan),\n       interval '1 month') AS g\nWHERE to_char(g, 'YYYY-MM') NOT IN (SELECT to_char(tanggal, 'YYYY-MM') FROM pesanan)\nORDER BY bulan","sel":["bulan"],"hint":["Bulan tidak muncul di tabel karena memang tidak ada barisnya, jadi barisnya harus dibuat dulu.","`generate_series` di Postgres bisa membangkitkan deret tanggal dengan langkah `interval '1 month'`.","`date_trunc('month', tanggal)` membulatkan tanggal ke awal bulannya."],"verify":{"kind":"rows","ordered":true},"expect_a":[["2026-01"],["2026-05"]],"expect_b":[["2026-02"],["2026-06"]],"perf":null},{"id":"l3-kohort","level":3,"judul":"Retensi kohort","tanya":"Untuk tiap kohort (bulan pesanan pertama seorang pelanggan), hitung berapa pelanggan kohort itu yang punya pesanan pada bulan ke-0, ke-1, dan seterusnya. Tampilkan bulan kohort, jarak bulan (periode), dan jumlah pelanggan unik. Urut menurut kohort lalu periode.","kunci":"WITH kohort AS (\n  SELECT pelanggan_id, MIN(date_trunc('month', tanggal)) AS bulan_kohort\n  FROM pesanan GROUP BY pelanggan_id\n),\naktivitas AS (\n  SELECT k.bulan_kohort,\n         ((EXTRACT(YEAR  FROM o.tanggal) - EXTRACT(YEAR  FROM k.bulan_kohort)) * 12\n        + (EXTRACT(MONTH FROM o.tanggal) - EXTRACT(MONTH FROM k.bulan_kohort)))::int AS periode,\n         o.pelanggan_id\n  FROM pesanan o JOIN kohort k ON k.pelanggan_id = o.pelanggan_id\n)\nSELECT to_char(bulan_kohort, 'YYYY-MM') AS kohort, periode,\n       COUNT(DISTINCT pelanggan_id) AS jumlah\nFROM aktivitas GROUP BY 1, 2 ORDER BY 1, 2","sel":["kohort","periode","jumlah"],"hint":["Kohort ditentukan sekali per pelanggan: bulan pesanan pertamanya.","Periode = selisih bulan antara tanggal pesanan dan bulan kohort: `(tahun2-tahun1)*12 + (bulan2-bulan1)`.","`COUNT(DISTINCT pelanggan_id)` menghitung orang, bukan baris, karena satu orang bisa pesan berkali-kali."],"verify":{"kind":"rows","ordered":true},"expect_a":[["2025-11",0,3],["2025-11",1,2],["2025-11",3,1],["2025-11",4,2],["2025-11",5,1],["2025-11",8,1],["2025-12",0,3],["2025-12",3,3],["2026-02",0,3],["2026-03",0,1],["2026-06",0,1],["2026-06",2,1]],"expect_b":[["2025-12",0,3],["2025-12",1,2],["2025-12",3,1],["2025-12",4,2],["2025-12",5,1],["2025-12",8,1],["2026-01",0,3],["2026-01",3,3],["2026-03",0,4],["2026-04",0,1],["2026-07",0,1],["2026-07",2,1]],"perf":null},{"id":"l3-keranjang","level":3,"judul":"Produk yang sering dibeli bersama","tanya":"Cari pasangan produk berbeda yang muncul dalam pesanan yang sama, minimal dua kali. Tampilkan nama kedua produk dan frekuensinya. Urut dari tersering, lalu nama pertama, lalu nama kedua.","kunci":"WITH pasangan AS (\n  SELECT a.produk_id AS p1, b.produk_id AS p2\n  FROM item_pesanan a JOIN item_pesanan b\n    ON a.pesanan_id = b.pesanan_id AND a.produk_id < b.produk_id\n)\nSELECT pr1.nama AS produk_1, pr2.nama AS produk_2, COUNT(*) AS frekuensi\nFROM pasangan\nJOIN produk pr1 ON pr1.id = pasangan.p1\nJOIN produk pr2 ON pr2.id = pasangan.p2\nGROUP BY pasangan.p1, pasangan.p2, pr1.nama, pr2.nama HAVING COUNT(*) >= 2\nORDER BY frekuensi DESC, produk_1 ASC, produk_2 ASC","sel":["produk_1","produk_2","frekuensi"],"hint":["Gabungkan tabel item dengan dirinya sendiri: satu sisi jadi produk pertama, sisi lain produk kedua.","`a.produk_id < b.produk_id` mencegah pasangan terhitung dua kali.","Hitung hanya pasangan yang muncul minimal dua kali dengan `HAVING`."],"verify":{"kind":"rows","ordered":true},"expect_a":[["Kopi Robusta 250g","Teh Hijau 100g",3],["Kaos Polos","Sandal Jepit",2],["Kopi Arabika 250g","Teh Hijau 100g",2],["Kopi Arabika 250g","Tumbler Stainless",2],["Sepatu Lari","Tumbler Stainless",2],["Teh Hijau 100g","Sandal Jepit",2]],"expect_b":[["Kopi Robusta 250g","Teh Hijau 100g",3],["Kaos Polos","Sandal Jepit",2],["Kopi Arabika 250g","Teh Hijau 100g",2],["Sepatu Lari","Tumbler Stainless",2],["Teh Hijau 100g","Sandal Jepit",2]],"perf":null},{"id":"l3-kueri-dua-kali","level":3,"judul":"Pelanggan di atas rata-rata jumlah pesanan","tanya":"Hitung rata-rata banyaknya pesanan per pelanggan, lalu tampilkan pelanggan yang jumlah pesanannya di atas rata-rata itu. Urut dari pesanan terbanyak, lalu nama.","kunci":"WITH per_pelanggan AS (\n  SELECT pelanggan_id, COUNT(*) AS jumlah FROM pesanan GROUP BY pelanggan_id\n),\nrata AS (SELECT AVG(jumlah) AS nilai FROM per_pelanggan)\nSELECT p.nama, pp.jumlah\nFROM per_pelanggan pp\nJOIN pelanggan p ON p.id = pp.pelanggan_id\nCROSS JOIN rata\nWHERE pp.jumlah > rata.nilai\nORDER BY pp.jumlah DESC, p.nama ASC","sel":["nama","jumlah"],"hint":["Satu CTE berisi hitungan per pelanggan, CTE lain berisi rata-ratanya.","Rata-rata di sini adalah rata-rata banyaknya pesanan per pelanggan, bukan rata-rata nilai pesanan.","`CROSS JOIN` menyilangkan hasil rata-rata ke setiap baris supaya bisa dibandingkan."],"verify":{"kind":"rows","ordered":true},"expect_a":[["Bunga Lestari",4],["Andi Pratama",3],["Citra Wijaya",3]],"expect_b":[["Bunga Lestari",4],["Andi Pratama",3],["Citra Wijaya",3],["Dimas Nugroho",2],["Endah Safitri",2],["Indah Cahyani",2],["O'Brien",2]],"perf":null},{"id":"l4-tipe-kolom","level":4,"judul":"Tipe data yang dipilih","tanya":"Tampilkan nama kolom dan tipe datanya untuk tabel `produk`, urut menurut nama kolom.","kunci":"SELECT column_name, data_type FROM information_schema.columns\nWHERE table_name = 'produk' ORDER BY column_name","sel":["column_name","data_type"],"hint":["Postgres menyimpan metadata kolom di `information_schema.columns`.","`harga` bertipe `numeric`, bukan `float`: uang tidak boleh kehilangan presisi.","Urutkan menurut `column_name`."],"verify":{"kind":"rows","ordered":true},"expect_a":[["harga","numeric"],["id","integer"],["kategori","text"],["nama","text"]],"expect_b":[["harga","numeric"],["id","integer"],["kategori","text"],["nama","text"]],"perf":null},{"id":"l4-view-kategori","level":4,"judul":"Simpan ringkasan sebagai view","tanya":"Buat view bernama `v_kategori` berisi kategori produk dan nilai penjualannya (hanya baris yang harga satuannya tercatat). Pemeriksa akan menanyakan isi view itu sendiri.","kunci":"CREATE VIEW v_kategori AS\nSELECT pr.kategori AS kategori, SUM(it.jumlah * it.harga_satuan) AS nilai\nFROM item_pesanan it JOIN produk pr ON pr.id = it.produk_id\nWHERE it.harga_satuan IS NOT NULL GROUP BY pr.kategori","sel":["kategori","nilai"],"hint":["View adalah query tersimpan yang bisa dipanggil seperti tabel.","Bentuknya `CREATE VIEW nama AS SELECT ...`.","Tulis view-nya saja; pemeriksa yang akan menjalankan `SELECT` ke atasnya."],"verify":{"kind":"script","ordered":true,"expect_query":"SELECT kategori, nilai FROM v_kategori ORDER BY nilai DESC, kategori ASC"},"expect_a":[["Alas Kaki",3168000.0],["Pakaian",1525000.0],["Minuman",1341000.0],["Peralatan",980000.0]],"expect_b":[["Alas Kaki",9408000.0],["Pakaian",3787500.0],["Minuman",2973000.0],["Peralatan",1470000.0]],"perf":null},{"id":"l4-jebakan-tanggal","level":4,"judul":"Transaksi bertanggal masa depan","tanya":"Sebagian transaksi bertanggal setelah 1 Juli 2026, yang biasanya berarti kesalahan saat memuat data. Tampilkan `id` dan `tanggal` pesanan seperti itu, urut menurut tanggal.","kunci":"SELECT id, tanggal FROM pesanan WHERE tanggal > DATE '2026-07-01' ORDER BY tanggal","sel":["id","tanggal"],"hint":["\"Setelah 1 Juli 2026\" berarti `>`.","Pemeriksaan sederhana seperti ini sebaiknya dijalankan setiap kali data baru masuk."],"verify":{"kind":"rows","ordered":true},"expect_a":[[18,"2026-07-05"],[19,"2026-08-21"]],"expect_b":[[17,"2026-07-13"],[18,"2026-08-05"],[19,"2026-09-21"]],"perf":null},{"id":"l4-transaksi","level":4,"judul":"Transaksi yang membatalkan dirinya sendiri","tanya":"Jalankan satu transaksi: masukkan satu pesanan (id 999) untuk pelanggan id 1, tanggal '2026-04-05', status 'proses', total 100000, lalu batalkan seluruh transaksi itu. Setelah itu tampilkan banyaknya seluruh baris `pesanan` dan jumlah seluruh totalnya.","kunci":"BEGIN;\nINSERT INTO pesanan (id, pelanggan_id, tanggal, status, total)\nVALUES (999, 1, DATE '2026-04-05', 'proses', 100000);\nROLLBACK;","sel":["jumlah","nilai"],"hint":["`BEGIN` membuka transaksi; `COMMIT` menyimpan; `ROLLBACK` membatalkan.","Kalau kamu memakai `COMMIT`, pesanan baru ikut tersimpan dan jumlah barisnya bertambah.","Yang diuji: tabel `pesanan` harus kembali persis seperti semula."],"verify":{"kind":"script","expect_query":"SELECT COUNT(*) AS jumlah, SUM(total) AS nilai FROM pesanan"},"expect_a":[22,6943000],"expect_b":[23,17386500],"perf":null},{"id":"l4-kolom-baru","level":4,"judul":"Menambah kolom dengan aman","tanya":"Tambahkan kolom `aktif` bertipe `boolean`, wajib diisi, dengan nilai bawaan `true`, ke tabel `pelanggan`. Lalu tampilkan berapa pelanggan yang aktif.","kunci":"ALTER TABLE pelanggan ADD COLUMN aktif boolean NOT NULL DEFAULT true;\nSELECT COUNT(*) AS jumlah FROM pelanggan WHERE aktif;","sel":["jumlah"],"hint":["`ALTER TABLE ... ADD COLUMN` menambah kolom.","Memberi `DEFAULT` penting saat menambah kolom wajib ke tabel yang sudah berisi data.","Setelah menambah kolom, tampilkan hitungannya."],"verify":{"kind":"script","expect_query":"SELECT COUNT(*) AS jumlah FROM pelanggan WHERE aktif"},"expect_a":[13],"expect_b":[14],"perf":null},{"id":"l4-batas-nilai","level":4,"judul":"Batas nilai yang dijaga basis data","tanya":"Tabel `item_pesanan` sudah punya batas `jumlah > 0`. Buktikan batas itu bekerja: coba sisipkan satu baris item dengan `jumlah` 0 untuk pesanan 1 dan produk 1, dan biarkan pernyataan itu gagal. Setelah itu tampilkan jumlah baris di `item_pesanan` dan jumlah kendala CHECK yang ada di tabel itu.","kunci":"INSERT INTO item_pesanan (pesanan_id, produk_id, jumlah, harga_satuan)\nVALUES (1, 1, 0, 1000);\nSELECT (SELECT COUNT(*) FROM item_pesanan) AS baris,\n       (SELECT COUNT(*) FROM pg_constraint c\n          JOIN pg_class t ON t.oid = c.conrelid\n         WHERE t.relname = 'item_pesanan' AND c.contype = 'c') AS kendala;","sel":["baris","kendala"],"hint":["Baris yang melanggar `CHECK` ditolak basis data, bukan oleh aplikasi.","Pernyataan yang gagal tidak menghentikan sisanya; tulis pernyataan berikutnya di baris terpisah.","Kendala tabel tersimpan di katalog `pg_constraint`; kolom `contype` bernilai 'c' untuk CHECK."],"verify":{"kind":"script","expect_query":"SELECT (SELECT COUNT(*) FROM item_pesanan) AS baris,       (SELECT COUNT(*) FROM pg_constraint c          JOIN pg_class t ON t.oid = c.conrelid         WHERE t.relname = 'item_pesanan' AND c.contype = 'c') AS kendala"},"expect_a":[39,1],"expect_b":[39,1],"perf":null},{"id":"l5-index-dasar","level":5,"judul":"Indeks pertama","tanya":"Buat indeks bernama `idx_pesanan_status` pada kolom `status` pada tabel besar supaya pencarian pesanan berstatus 'batal' memakai indeks. Pemeriksa akan melihat rencana eksekusi `SELECT * FROM pesanan WHERE status = 'batal'`.","kunci":"CREATE INDEX idx_pesanan_status ON pesanan (status);","sel":null,"hint":["Indeks mempercepat pencarian pada kolom yang sering dipakai di `WHERE`.","Bentuknya `CREATE INDEX nama_indeks ON tabel (kolom)`.","Setelah indeks dibuat, perencana Postgres memutuskan sendiri apakah memakainya; dengan 6000 baris dan satu nilai yang jarang, ia akan memilih indeks."],"verify":{"kind":"struct","perf":"big","index":["idx_pesanan_status"],"plan":[{"label":"status='batal'","expect":"index","sql":"SELECT * FROM pesanan WHERE status = 'batal'"}]},"expect_a":null,"expect_b":null,"perf":null},{"id":"l5-index-komposit","level":5,"judul":"Indeks komposit dan aturan kolom paling kiri","tanya":"Buat indeks bernama `idx_pesan_pel_tanggal` pada `pesanan (pelanggan_id, tanggal)`. Buktikan dua hal: query yang menyaring `pelanggan_id` dan `tanggal` memakai indeks itu, sedangkan query yang menyaring `tanggal` saja tidak memakainya.","kunci":"CREATE INDEX idx_pesan_pel_tanggal ON pesanan (pelanggan_id, tanggal);","sel":null,"hint":["Indeks komposit berguna bila query menyebut kolomnya dari kiri ke kanan.","Urutan kolom di dalam indeks menentukan: `(a, b)` berbeda dari `(b, a)`.","Indeks `(pelanggan_id, tanggal)` bisa dipakai untuk saringan pada `pelanggan_id`, atau `pelanggan_id` dan `tanggal`; tetapi tidak untuk `tanggal` saja."],"verify":{"kind":"struct","perf":"big","index":["idx_pesan_pel_tanggal"],"plan":[{"label":"dengan kolom paling kiri","expect":"index","sql":"SELECT * FROM pesanan WHERE pelanggan_id = 1234 AND tanggal >= DATE '2024-01-01'"}],"plan_not":[{"label":"tanpa kolom paling kiri","expect":"seq","sql":"SELECT * FROM pesanan WHERE tanggal >= DATE '2024-01-01'"}]},"expect_a":null,"expect_b":null,"perf":null},{"id":"l5-index-ekspresi","level":5,"judul":"Indeks ekspresi","tanya":"Laporan sering menyaring memakai `EXTRACT(YEAR FROM tanggal) = 2023`, dan saringan itu belum memakai indeks. Buat indeks bernama `idx_pesanan_tahun` yang membuat saringan tersebut bisa memakai indeks.","kunci":"CREATE INDEX idx_pesanan_tahun ON pesanan (EXTRACT(YEAR FROM tanggal));","sel":null,"hint":["Fungsi yang membungkus kolom membuat indeks biasa tidak terpakai.","Jalan keluarnya: indeks yang berisi ekspresi itu sendiri, bukan kolom mentahnya.","Tulis persis ekspresi yang sama seperti di query: `ON pesanan (EXTRACT(YEAR FROM tanggal))`."],"verify":{"kind":"struct","perf":"big","index":["idx_pesanan_tahun"],"plan":[{"label":"EXTRACT(YEAR ...)","expect":"index","sql":"SELECT * FROM pesanan WHERE EXTRACT(YEAR FROM tanggal) = 2023"}]},"expect_a":null,"expect_b":null,"perf":null},{"id":"l5-indeks-tak-terpakai","level":5,"judul":"Kenapa indeksnya tidak dipakai","tanya":"Buat indeks biasa bernama `idx_pesanan_tanggal` pada kolom `tanggal`. Lalu buktikan bahwa saringan `EXTRACT(YEAR FROM tanggal) = 2023` tetap tidak memakainya, karena kolomnya terbungkus fungsi.","kunci":"CREATE INDEX idx_pesanan_tanggal ON pesanan (tanggal);","sel":null,"hint":["Indeks pada `tanggal` tidak membantu bila query menulis `EXTRACT(YEAR FROM tanggal)`.","Perencana hanya memakai indeks bila bentuk saringannya cocok dengan yang diindeks.","Perbaikannya: ubah saringan jadi rentang tanggal (`tanggal >= '2023-01-01' AND tanggal < '2024-01-01'`), atau buat indeks ekspresi."],"verify":{"kind":"struct","perf":"big","index":["idx_pesanan_tanggal"],"plan_not":[{"label":"EXTRACT tetap seq scan","expect":"seq","sql":"SELECT * FROM pesanan WHERE EXTRACT(YEAR FROM tanggal) = 2023"}]},"expect_a":null,"expect_b":null,"perf":null},{"id":"l6-hierarki","level":6,"judul":"Kota lalu pelanggannya, satu daftar","tanya":"Buat daftar berjenjang: satu baris untuk tiap kota, lalu satu baris untuk tiap pelanggan di kota itu. Tingkat 1 untuk kota, tingkat 2 untuk pelanggan; kolom induk berisi nama kota. Pelanggan tanpa kota tidak diikutkan. Urut menurut nama kota, kota dulu baru pelanggan.","kunci":"WITH RECURSIVE pohon(label, tingkat, induk, urut_kota, urut_nama) AS (\n  SELECT DISTINCT kota, 1, kota, kota, ''\n  FROM pelanggan WHERE kota IS NOT NULL\n  UNION ALL\n  SELECT p.nama, 2, p.kota, p.kota, p.nama\n  FROM pelanggan p\n  JOIN pohon ON pohon.tingkat = 1 AND pohon.label = p.kota\n)\nSELECT label, tingkat, induk FROM pohon\nORDER BY urut_kota, tingkat, urut_nama","sel":["label","tingkat","induk"],"hint":["Struktur berjenjang dibuat dengan `WITH RECURSIVE`: satu bagian awal, lalu bagian yang mengulang.","Bagian pertama menghasilkan baris kota; bagian kedua menghasilkan baris pelanggan.","Simpan kolom bantu untuk mengurutkan; kolom itu tidak harus ikut ditampilkan."],"verify":{"kind":"rows","ordered":true},"expect_a":[["Bandung",1,"Bandung"],["Bunga Lestari",2,"Bandung"],["Fajar Ramadhan",2,"Bandung"],["Kartika Sari",2,"Bandung"],["Jakarta",1,"Jakarta"],["Andi Pratama",2,"Jakarta"],["Dimas Nugroho",2,"Jakarta"],["Indah Cahyani",2,"Jakarta"],["Medan",1,"Medan"],["Endah Safitri",2,"Medan"],["Joko Setiawan",2,"Medan"],["Surabaya",1,"Surabaya"],["Citra Wijaya",2,"Surabaya"],["Gita Permata",2,"Surabaya"],["O'Brien",2,"Surabaya"],["Yogyakarta",1,"Yogyakarta"],["Hadi Susanto",2,"Yogyakarta"]],"expect_b":[["Bandung",1,"Bandung"],["Citra Wijaya",2,"Bandung"],["Maya Anggraini",2,"Bandung"],["Jakarta",1,"Jakarta"],["Bunga Lestari",2,"Jakarta"],["Endah Safitri",2,"Jakarta"],["Joko Setiawan",2,"Jakarta"],["Makassar",1,"Makassar"],["Hadi Susanto",2,"Makassar"],["Medan",1,"Medan"],["Andi Pratama",2,"Medan"],["Fajar Ramadhan",2,"Medan"],["Semarang",1,"Semarang"],["Gita Permata",2,"Semarang"],["Surabaya",1,"Surabaya"],["Dimas Nugroho",2,"Surabaya"],["Indah Cahyani",2,"Surabaya"],["Yogyakarta",1,"Yogyakarta"],["Lukman Hakim",2,"Yogyakarta"]],"perf":null},{"id":"l6-median","level":6,"judul":"Median nilai pesanan per pelanggan","tanya":"Tampilkan `pelanggan_id` dan median nilai pesanannya. Urut menurut id pelanggan. Bila jumlah pesanan genap, median adalah rata-rata dua nilai tengah.","kunci":"SELECT pelanggan_id,\n       percentile_cont(0.5) WITHIN GROUP (ORDER BY total) AS median\nFROM pesanan GROUP BY pelanggan_id ORDER BY pelanggan_id","sel":["pelanggan_id","median"],"hint":["Median bukan rata-rata; ia butuh nilai yang sudah terurut.","Postgres punya `percentile_cont(0.5) WITHIN GROUP (ORDER BY kolom)` untuk itu.","Bandingkan hasilnya dengan `AVG` untuk melihat bedanya."],"verify":{"kind":"rows","ordered":true},"expect_a":[[1,201000.0],[2,266500.0],[3,445000.0],[4,231000.0],[5,121500.0],[6,227000.0],[7,140000.0],[8,1055000.0],[9,406000.0],[10,90000.0],[13,493500.0]],"expect_b":[[1,525000.0],[2,589500.0],[3,1089000.0],[4,346500.0],[5,322500.0],[6,2500500.0],[7,210000.0],[8,3165000.0],[9,609000.0],[10,135000.0],[13,740250.0],[14,0.0]],"perf":null},{"id":"l6-item-lengkap","level":6,"judul":"Item yang belum ada di pesanannya","tanya":"Seharusnya setiap pesanan memuat setiap produk, tetapi tidak begitu kenyataannya. Cari pasangan pesanan dan produk yang belum tercatat di `item_pesanan`. Urut menurut id pesanan lalu id produk.","kunci":"SELECT o.id AS pesanan_id, pr.id AS produk_id\nFROM pesanan o CROSS JOIN produk pr\nWHERE NOT EXISTS (\n  SELECT 1 FROM item_pesanan it\n  WHERE it.pesanan_id = o.id AND it.produk_id = pr.id)\nORDER BY o.id, pr.id","sel":["pesanan_id","produk_id"],"hint":["`CROSS JOIN` memasangkan setiap baris kiri dengan setiap baris kanan — daftar lengkap kemungkinan.","`NOT EXISTS` menyaring pasangan yang sudah ada.","Ini pola pemeriksaan kelengkapan: bandingkan yang seharusnya ada dengan yang benar-benar ada."],"verify":{"kind":"rows","ordered":true},"expect_a":[[1,2],[1,4],[1,5],[1,6],[1,7],[1,8],[2,1],[2,2],[2,3],[2,5],[2,6],[2,8],[3,1],[3,2],[3,3],[3,4],[3,5],[3,7],[3,8],[4,2],[4,3],[4,4],[4,5],[4,6],[4,7],[5,1],[5,2],[5,3],[5,4],[5,6],[5,7],[5,8],[6,1],[6,4],[6,5],[6,6],[6,7],[6,8],[7,1],[7,2],[7,3],[7,4],[7,5],[7,7],[8,1],[8,2],[8,3],[8,4],[8,5],[8,6],[8,8],[9,4],[9,5],[9,6],[9,7],[9,8],[10,1],[10,2],[10,3],[10,4],[10,6],[10,7],[10,8],[11,1],[11,2],[11,3],[11,4],[11,5],[11,6],[11,7],[12,1],[12,2],[12,3],[12,5],[12,7],[12,8],[13,1],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[14,2],[14,3],[14,4],[14,5],[14,6],[14,7],[15,1],[15,2],[15,4],[15,5],[15,6],[15,8],[16,1],[16,2],[16,5],[16,6],[16,8],[17,1],[17,3],[17,4],[17,6],[17,7],[17,8],[18,1],[18,2],[18,3],[18,4],[18,5],[18,7],[18,8],[19,1],[19,2],[19,3],[19,4],[19,5],[19,7],[20,1],[20,4],[20,5],[20,6],[20,7],[20,8],[21,2],[21,3],[21,4],[21,5],[21,6],[21,8],[22,1],[22,2],[22,3],[22,6],[22,7],[22,8]],"expect_b":[[1,2],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[2,1],[2,2],[2,3],[2,5],[2,6],[2,8],[2,9],[3,1],[3,2],[3,3],[3,4],[3,5],[3,7],[3,8],[3,9],[4,2],[4,3],[4,4],[4,5],[4,6],[4,7],[4,9],[5,1],[5,2],[5,3],[5,4],[5,6],[5,7],[5,8],[5,9],[6,1],[6,4],[6,5],[6,6],[6,7],[6,8],[6,9],[7,1],[7,2],[7,3],[7,4],[7,5],[7,7],[7,9],[8,1],[8,2],[8,3],[8,4],[8,5],[8,6],[8,8],[8,9],[9,4],[9,5],[9,7],[9,8],[9,9],[10,1],[10,2],[10,3],[10,4],[10,6],[10,7],[10,8],[10,9],[11,1],[11,2],[11,3],[11,4],[11,5],[11,6],[11,7],[11,9],[12,1],[12,2],[12,3],[12,5],[12,7],[12,8],[12,9],[13,1],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[14,2],[14,3],[14,4],[14,5],[14,6],[14,7],[14,8],[14,9],[15,1],[15,2],[15,4],[15,5],[15,6],[15,8],[15,9],[16,1],[16,2],[16,5],[16,6],[16,8],[16,9],[17,1],[17,3],[17,4],[17,6],[17,7],[17,8],[17,9],[18,1],[18,2],[18,3],[18,4],[18,5],[18,7],[18,8],[18,9],[19,1],[19,2],[19,3],[19,4],[19,5],[19,7],[19,9],[20,1],[20,4],[20,5],[20,6],[20,7],[20,8],[20,9],[21,2],[21,3],[21,4],[21,5],[21,6],[21,8],[21,9],[22,1],[22,2],[22,3],[22,6],[22,7],[22,8],[22,9],[23,1],[23,2],[23,3],[23,4],[23,5],[23,6],[23,7],[23,8],[23,9]],"perf":null},{"id":"l6-json","level":6,"judul":"Menyimpan data setengah terstruktur","tanya":"Tambahkan kolom `meta` bertipe `jsonb` ke tabel `pesanan`. Isi kolom itu untuk semua pesanan tahun 2026 dengan `{\"kanal\": \"web\"}`. Lalu tampilkan berapa pesanan yang nilai `kanal`-nya 'web'.","kunci":"ALTER TABLE pesanan ADD COLUMN meta jsonb;\nUPDATE pesanan SET meta = jsonb_build_object('kanal', 'web')\nWHERE to_char(tanggal, 'YYYY') = '2026';\nSELECT COUNT(*) AS jumlah FROM pesanan WHERE meta ->> 'kanal' = 'web';","sel":["jumlah"],"hint":["`jsonb` menyimpan JSON dalam bentuk yang sudah diurai, jadi bisa ditanyakan.","`->>` mengambil nilai sebagai teks; `->` mengambilnya sebagai JSON.","Kolom `jsonb` tepat untuk data yang bentuknya belum pasti, tetapi jangan dipakai untuk menggantikan kolom biasa."],"verify":{"kind":"script","expect_query":"SELECT COUNT(*) AS jumlah FROM pesanan WHERE meta ->> 'kanal' = 'web'"},"expect_a":[14],"expect_b":[20],"perf":null},{"id":"l6-kendala-asal","level":6,"judul":"Menjaga keutuhan dengan kunci asing","tanya":"Coba masukkan satu pesanan (id 998) untuk pelanggan id 777 yang tidak ada, dan biarkan gagal. Setelah itu tampilkan banyaknya seluruh pesanan dan banyaknya kunci asing yang menunjuk ke `pelanggan`.","kunci":"INSERT INTO pesanan (id, pelanggan_id, tanggal, status, total)\nVALUES (998, 777, DATE '2026-04-01', 'proses', 1000);\nSELECT (SELECT COUNT(*) FROM pesanan) AS pesanan,\n       (SELECT COUNT(*) FROM information_schema.table_constraints\n         WHERE constraint_type = 'FOREIGN KEY'\n           AND table_name IN ('pesanan','item_pesanan')) AS kunci_asing;","sel":["pesanan","kunci_asing"],"hint":["Kunci asing menolak baris yang menunjuk pelanggan yang tidak ada.","Yang ditolak basis data tidak perlu lagi dijaga di kode aplikasi.","`information_schema.table_constraints` mencatat semua kendala beserta jenisnya."],"verify":{"kind":"script","expect_query":"SELECT (SELECT COUNT(*) FROM pesanan) AS pesanan,       (SELECT COUNT(*) FROM information_schema.table_constraints         WHERE constraint_type='FOREIGN KEY'           AND table_name IN ('pesanan','item_pesanan')) AS kunci_asing"},"expect_a":[22,3],"expect_b":[23,3],"perf":null}],"preview":{"A":{"pelanggan":[[1,"Andi Pratama","Jakarta","2025-01-15"],[2,"Bunga Lestari","Bandung","2025-02-03"],[3,"Citra Wijaya","Surabaya","2025-02-20"],[4,"Dimas Nugroho","Jakarta","2025-03-11"],[5,"Endah Safitri","Medan","2025-04-02"],[6,"Fajar Ramadhan","Bandung","2025-05-19"]],"produk":[[1,"Kopi Arabika 250g","Minuman",78000],[2,"Kopi Robusta 250g","Minuman",52000],[3,"Teh Hijau 100g","Minuman",45000],[4,"Kaos Polos","Pakaian",95000],[5,"Kemeja Flanel","Pakaian",175000],[6,"Sepatu Lari","Alas Kaki",480000]],"pesanan":[[1,1,"2025-11-05","selesai",201000],[2,2,"2025-11-12","selesai",159000],[3,3,"2025-11-21","batal",480000],[4,1,"2025-12-02","selesai",218000],[5,4,"2025-12-09","selesai",320000],[6,5,"2025-12-15","selesai",187000]],"item_pesanan":[[1,1,2,78000],[1,3,1,45000],[2,4,1,95000],[2,7,2,32000],[3,6,1,480000],[4,8,1,140000]]},"B":{"pelanggan":[[1,"Andi Pratama","Medan","2025-02-15"],[2,"Bunga Lestari","Jakarta","2025-03-03"],[3,"Citra Wijaya","Bandung","2025-03-20"],[4,"Dimas Nugroho","Surabaya","2025-04-11"],[5,"Endah Safitri","Jakarta","2025-05-02"],[6,"Fajar Ramadhan","Medan","2025-06-19"]],"produk":[[1,"Kopi Arabika 250g","Minuman",117000],[2,"Kopi Robusta 250g","Minuman",78000],[3,"Teh Hijau 100g","Minuman",67500],[4,"Kaos Polos","Pakaian",142500],[5,"Kemeja Flanel","Pakaian",262500],[6,"Sepatu Lari","Alas Kaki",720000]],"pesanan":[[1,1,"2025-12-05","selesai",301500],[2,2,"2025-12-12","selesai",477000],[3,3,"2025-12-21","batal",720000],[4,1,"2026-01-02","selesai",654000],[5,4,"2026-01-09","selesai",480000],[6,5,"2026-01-15","selesai",561000]],"item_pesanan":[[1,1,2,117000],[1,3,1,67500],[2,4,2,142500],[2,7,4,48000],[3,6,1,720000],[4,8,2,210000]]}},"headers":{"pelanggan":["id","nama","kota","bergabung"],"produk":["id","nama","kategori","harga"],"pesanan":["id","pelanggan_id","tanggal","status","total"],"item_pesanan":["pesanan_id","produk_id","jumlah","harga_satuan"]}};
+const CDN = "https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.6.3/dist/index.js";
+const STORE_KEY = "latihansql.pg.v1";
+
+const LEVELS = [
+  {n:1, nama:"Fondasi"},
+  {n:2, nama:"Agregasi & gabungan"},
+  {n:3, nama:"Analisis"},
+  {n:4, nama:"Pemodelan data"},
+  {n:5, nama:"Performa"},
+  {n:6, nama:"Mahir"},
+];
+const PH = {
+  pokok: "Ketikan query-nya di sini, lalu tekan Periksa.",
+  baris: "Urutan barisnya tidak diperiksa untuk soal ini.",
+  urut: "Urutan baris ikut diperiksa, jadi sertakan ORDER BY.",
+  script: "Soal ini dinilai dari keadaan tabel setelah skripmu berjalan.",
+  struct: "Soal ini dinilai dari rencana eksekusi, bukan dari hasil query.",
+};
+const levelNama = n => (LEVELS.find(l => l.n === n) || {}).nama || ("Tingkat " + n);
+const QUESTIONS = BANK.questions;
+
+/* ------------------------------------------------------------- storage */
+function load(){ try{ const r = localStorage.getItem(STORE_KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify({progress:state.progress, unlocked:state.unlocked, drafts:state.drafts, cur:state.cur})); }catch(e){} }
+const blank = () => ({progress:{}, unlocked:1, drafts:{}, cur:QUESTIONS[0].id, results:{}});
+let state = blank();
+
+/* -------------------------------------------------------------- engine */
+let PGliteCtor = null;
+
+/* One database per fixture for the lifetime of the page. The big fixture costs
+   about 900 ms to build, so rebuilding it on every keystroke-check would make
+   the performance questions feel broken; sharing one instance is safe because
+   every answer runs inside a transaction that is always rolled back. */
+const pools = new Map();
+function pooled(kind){
+  if(!pools.has(kind)){
+    pools.set(kind, (async () => {
+      const db = await PGliteCtor.create();
+      await db.exec(BANK.schema);
+      await db.exec(kind === "big" ? BANK.big : BANK.fixtures[kind]);
+      return db;
+    })());
+  }
+  return pools.get(kind);
+}
+
+const read = r => ({fields: r.fields.map(f => f.name), rows: r.rows.map(o => Object.values(o))});
+
+function splitScript(sql){
+  const out = []; let buf = "", inStr = false;
+  for(const c of sql){
+    if(c === "'") inStr = !inStr;
+    buf += c;
+    if(c === ";" && !inStr){ out.push(buf.trim()); buf = ""; }
+  }
+  if(buf.trim()) out.push(buf.trim());
+  return out.filter(Boolean);
+}
+
+/* Isolate one attempt inside a transaction.
+   The learner's statements run first; several of them are meant to fail (an
+   INSERT that violates a CHECK, for instance), and in Postgres a failed
+   statement poisons the transaction, so any abort clears the error and
+   continues. `fn` then reads the result and everything is rolled back, which
+   makes each check independent again (and, measured, about 90x faster than
+   rebuilding the database). */
+async function inAttempt(kind, sql, fn){
+  const db = await pooled(kind);
+  let inTxn = false;
+  const abort = async () => { try{ await db.exec("ROLLBACK"); }catch(e){} inTxn = false; };
+  try{
+    await db.exec("BEGIN"); inTxn = true;
+    for(const stmt of splitScript(sql)){
+      try{ await db.exec(stmt); }
+      catch(e){ await abort(); await db.exec("BEGIN"); inTxn = true; }   /* a failing statement is part of the answer */
+    }
+    return await fn(db);
+  } finally {
+    if(inTxn) await abort();
+  }
+}
+
+/* Run one answer and return either rows (with columns) or a plan verdict.
+   Performance questions always run on the big dataset, whatever fixture the
+   caller names, because an index only pays off at scale. */
+async function runAnswer(kind, q, sql){
+  const dataset = q.verify.perf === "big" ? "big" : kind;
+  const v = q.verify;
+  if(v.kind === "script" || v.kind === "struct"){
+    return inAttempt(dataset, sql, async db => {
+      if(v.kind === "struct"){
+        const notes = []; let ok = true;
+        for(const idx of (v.index || [])){
+          const r = await db.query("SELECT 1 FROM pg_indexes WHERE indexname = $1", [idx]);
+          const hit = r.rows.length > 0; notes.push({idx, hit}); ok = ok && hit;
+        }
+        for(const p of (v.plan || [])){
+          const r = await db.query("EXPLAIN " + p.sql);
+          const text = r.rows.map(x => Object.values(x)[0]).join("\n");
+          const hasIdx = /Index Scan|Bitmap/i.test(text);
+          const hit = p.expect === "index" ? hasIdx : !hasIdx;
+          notes.push({plan:p.label, hit, text}); ok = ok && hit;
+        }
+        for(const p of (v.plan_not || [])){
+          const r = await db.query("EXPLAIN " + p.sql);
+          const text = r.rows.map(x => Object.values(x)[0]).join("\n");
+          const hasIdx = /Index Scan|Bitmap/i.test(text);
+          const hit = p.expect === "seq" ? !hasIdx : hasIdx;
+          notes.push({plan:p.label, hit, text}); ok = ok && hit;
+        }
+        return {struct:{ok, notes}};
+      }
+      return read(await db.query(v.expect_query));
+    });
+  }
+  return inAttempt(dataset, "", async db => read(await db.query(sql)));
+}
+
+/* ------------------------------------------------------------ comparing */
+const norm = v => {
+  if(typeof v === "number") return Math.round(v*1e6)/1e6;
+  if(typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v)) return Math.round(Number(v)*1e6)/1e6;
+  if(v instanceof Date) return v.toISOString().slice(0,10);
+  if(typeof v === "object" && v !== null) return JSON.stringify(v);
+  return v;
+};
+const normRow = r => r.map(norm);
+const keyOf = r => JSON.stringify(normRow(r));
+const sortRows = rows => rows.map(normRow).slice().sort((a,b)=> keyOf(a) < keyOf(b) ? -1 : 1);
+function eqRow(a,b){
+  if(a.length !== b.length) return false;
+  for(let i=0;i<a.length;i++){
+    const x = norm(a[i]), y = norm(b[i]);
+    if(typeof x === "number" && typeof y === "number"){ if(Math.abs(x-y) > 1e-6) return false; }
+    else if(String(x) !== String(y)) return false;
+  }
+  return true;
+}
+function cmp(q, got, want){
+  const v = q.verify;
+  if(v.kind === "struct") return got.struct.ok;
+  const g = (got.rows || []).map(normRow);
+  const asRows = w => (Array.isArray(w) && w.length && !Array.isArray(w[0]) ? [w] : w);
+  const w = asRows(v.kind === "scalar" ? [want] : want).map(normRow);
+  if(v.ordered){ if(g.length !== w.length) return false; for(let i=0;i<g.length;i++) if(!eqRow(g[i], w[i])) return false; return true; }
+  if(v.kind === "scalar"){ if(g.length !== 1 || w.length !== 1) return false; return eqRow(g[0], w[0]); }
+  return JSON.stringify(sortRows(g)) === JSON.stringify(sortRows(w));
+}
+function colsOk(q, cols){
+  if(!q.sel) return true;
+  return JSON.stringify(cols.map(c=>c.toLowerCase())) === JSON.stringify(q.sel.map(c=>c.toLowerCase()));
+}
+function diagnose(got, want, ordered){
+  const g = (got.rows||[]).length, w = (want||[]).length;
+  if(g > w) return "Kamu mengembalikan lebih banyak baris daripada seharusnya. Periksa syarat penyaringan, atau apakah ada baris kembar yang perlu dibuang.";
+  if(g < w) return "Kamu mengembalikan lebih sedikit baris. Mungkin ada syarat yang terlalu ketat, atau gabungan yang membuang baris tanpa pasangan.";
+  const seen = new Set(), dup = (got.rows||[]).some(r => { const k = keyOf(r); if(seen.has(k)) return true; seen.add(k); return false; });
+  if(dup) return "Jumlah barisnya pas, tetapi ada baris kembar. Ingat ada `DISTINCT`.";
+  return "Jumlah barisnya sudah sama, tetapi ada nilai yang berbeda. Bandingkan hasilmu dengan tabel harapan di bawah.";
+}
+
+async function check(q, sql){
+  if(!sql.trim()) return {status:"empty"};
+  let a, b;
+  try{ a = await runAnswer("A", q, sql); }
+  catch(e){ return {status:"error", stage:"A", error:(e.message||String(e)).trim()}; }
+  try{ b = await runAnswer("B", q, sql); }
+  catch(e){ return {status:"error", stage:"B", error:(e.message||String(e)).trim()}; }
+
+  const passA = cmp(q, a, q.expect_a);
+  const passB = cmp(q, b, q.expect_b);
+  const badCols = !colsOk(q, a.fields || []);
+
+  if(q.verify.kind === "struct"){
+    return passA && passB ? {status:"ok", got:a} : {status:"plan", got:a, gotb:b, want:q.verify};
+  }
+  if(passA && passB && !badCols) return {status:"ok", got:a};
+  if(passA && passB && badCols) return {status:"alias", got:a, sel:q.sel};
+  if(passA && !passB) return {status:"narrow", got:a, gotb:b};
+  return {status:"wrong", got:a, want:q.expect_a, why:diagnose(a, q.expect_a, q.verify.ordered)};
+}
+
+/* --------------------------------------------------------------- view */
+const fmt = new Intl.NumberFormat("id-ID", {maximumFractionDigits:3});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function cell(v){
+  if(v === null || v === undefined) return '<td class="nul">NULL</td>';
+  if(typeof v === "number" || (typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v))) return '<td class="num">' + esc(v) + "</td>";
+  return "<td>" + esc(v) + "</td>";
+}
+/* An inline padlock, drawn rather than typed: an emoji renders differently on
+   every platform and reads oddly to a screen reader. */
+const ICON_LOCK = '<svg class="ico" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a4 4 0 0 0-4 4v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V6a4 4 0 0 0-4-4Zm-2 6V6a2 2 0 1 1 4 0v2H10Z"/></svg>';
+function table(cols, rows, cap){
+  if(!cols || !cols.length) return '<p class="cap">(tidak ada hasil)</p>';
+  let h = '<div class="tblwrap"><table class="res"><thead><tr>' + cols.map(c=>"<th>"+esc(c)+"</th>").join("") + "</tr></thead><tbody>";
+  for(let i = 0; i < rows.length; i++) h += '<tr class="' + (i % 2 ? "alt" : "") + '">' + rows[i].map(cell).join("") + "</tr>";
+  h += "</tbody></table></div>";
+  if(cap) h += '<p class="cap">' + esc(cap) + (rows ? " · " + rows.length + " baris" : "") + "</p>";
+  return h;
+}
+const done = () => QUESTIONS.filter(q => state.progress[q.id] === "ok").length;
+const levelDone = n => QUESTIONS.filter(q => q.level === n).every(q => state.progress[q.id] === "ok");
+function renderTop(){
+  document.getElementById("prognum").textContent = done() + " / " + QUESTIONS.length;
+  document.getElementById("progfill").style.width = (100*done()/QUESTIONS.length).toFixed(1) + "%";
+}
+function renderRail(){
+  let h = "";
+  for(const lv of LEVELS){
+    const qs = QUESTIONS.filter(q => q.level === lv.n);
+    const d = qs.filter(q => state.progress[q.id] === "ok").length;
+    const locked = lv.n > state.unlocked;
+    h += '<div class="lv' + (locked ? " locked" : "") + '"><div class="lv-head"><span class="num">' +
+         String(lv.n).padStart(2,"0") + '</span><span class="nm">' + esc(lv.nama) +
+         '</span><span class="cnt">' + d + "/" + qs.length + (locked ? " " + ICON_LOCK : "") + "</span></div>";
+    if(!locked){
+      h += '<div class="lv-body">';
+      for(const q of qs){
+        const st = state.progress[q.id];
+        const cls = st === "ok" ? "ok" : (st ? "try" : "");
+        h += '<button type="button" class="qbtn' + (q.id === state.cur ? " sel" : "") + '" data-q="' + q.id +
+             '"' + (q.id === state.cur ? ' aria-current="true"' : "") +
+             '><span class="dot ' + cls + '" aria-hidden="true"></span><span class="lbl">' + esc(q.judul) +
+             '<span class="sr">' + (st === "ok" ? " (selesai)" : st ? " (dikerjakan)" : "") + "</span></span></button>";
+      }
+      h += "</div>";
+    }
+    h += "</div>";
+  }
+  const box = document.getElementById("railbody");
+  box.innerHTML = h;
+  box.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => select(b.dataset.q, b)));
+}
+
+/* --------------------------------------------------- syntax highlight */
+const KW = new Set(("select from where group by having order limit offset join inner left right full outer cross on as and or not null is in like ilike between distinct count sum avg min max case when then else end with recursive union all exists insert into values update set delete create table view index unique primary key foreign references check default constraint alter add column drop begin commit rollback union over partition rows range preceding following current row lag lead row_number rank dense_rank filter within group percentile_cont generate_series date_trunc extract to_char coalesce cast using natural if").split(" "));
+const FN = new Set(("count sum avg min max round upper lower trim substring replace coalesce date_trunc to_char string_agg jsonb_build_object percentile_cont row_number rank dense_rank lag lead generate_series array_agg jsonb_agg now").split(" "));
+function highlight(src){
+  let out = "", i = 0;
+  const isWord = c => /[A-Za-z0-9_]/.test(c);
+  while(i < src.length){
+    const c = src[i];
+    if(c === "-" && src[i+1] === "-"){ let j = i; while(j < src.length && src[j] !== "\n") j++; out += '<span class="cm">' + esc(src.slice(i,j)) + "</span>"; i = j; continue; }
+    if(c === "'"){ let j = i+1; while(j < src.length && !(src[j] === "'" && src[j+1] !== "'")) j++; j = Math.min(j+1, src.length); out += '<span class="st">' + esc(src.slice(i,j)) + "</span>"; i = j; continue; }
+    if(isWord(c)){
+      let j = i; while(j < src.length && isWord(src[j])) j++;
+      const w = src.slice(i,j), lw = w.toLowerCase();
+      if(KW.has(lw)) out += '<span class="kw">' + esc(w) + "</span>";
+      else if(FN.has(lw)) out += '<span class="fn">' + esc(w) + "</span>";
+      else if(/^\d+$/.test(w)) out += '<span class="nu">' + esc(w) + "</span>";
+      else out += esc(w);
+      i = j; continue;
+    }
+    out += esc(c); i++;
+  }
+  return out + "\n";
+}
+
+/* -------------------------------------------------------------- stage */
+function renderStage(){
+  const q = QUESTIONS.find(x => x.id === state.cur) || QUESTIONS[0];
+  const draft = state.drafts[q.id] || "";
+  const ph = q.verify.kind === "script" ? PH.script : q.verify.kind === "struct" ? PH.struct
+           : (q.verify.kind === "rows" && q.verify.ordered) ? PH.urut : q.verify.kind === "rows" ? PH.baris : PH.pokok;
+  let h = "";
+  h += '<div class="qhead"><span class="lvchip">Tingkat ' + String(q.level).padStart(2,"0") + " · " + esc(levelNama(q.level)) +
+       '</span><h2>' + esc(q.judul) + "</h2></div>";
+  h += '<div class="qtext"><p>' + esc(q.tanya) + "</p>";
+  h += '<div class="cols"><span>' + esc(ph) + "</span></div>";
+  if(q.sel) h += '<div class="cols"><span>Nama kolom:</span>' + q.sel.map(s => '<span class="tagcol">' + esc(s) + "</span>").join("") + "</div>";
+  if(q.verify.kind === "struct") h += '<div class="note"><span>Soal ini memakai basis data besar (~6.000 pesanan). Pemeriksaannya lewat rencana eksekusi, bukan hasil query.</span></div>';
+  h += "</div>";
+
+  h += '<div class="editor"><div class="codewrap">';
+  h += '<div class="codebar"><span class="t">' + (q.verify.kind === "script" || q.verify.kind === "struct" ? "skrip SQL" : "query") +
+       '</span><span class="sp"></span><span class="t hint">Ctrl+Enter memeriksa · Tab = spasi</span></div>';
+  h += '<div class="codestack"><pre class="hl" id="hl" aria-hidden="true"></pre>';
+  h += '<textarea id="sql" spellcheck="false" autocomplete="autocorrect-off" autocapitalize="off" placeholder="-- tulis SQL di sini"></textarea></div>';
+  h += "</div></div>";
+
+  h += '<div class="actions">';
+  h += '<button type="button" class="btn" id="btnrun">Periksa</button>';
+  h += '<button type="button" class="btn sec" id="btnexec">Jalankan saja</button>';
+  h += '<button type="button" class="btn sec" id="btnclear">Bersihkan</button>';
+  h += '<button type="button" class="btn sec" id="btnhint" data-step="0">Petunjuk</button>';
+  h += '<button type="button" class="btn sec" id="btnkey">Kunci jawaban</button>';
+  h += '<span class="kb" id="stat">' + (state.progress[q.id] === "ok" ? "sudah selesai" : "Ctrl+Enter") + "</span>";
+  h += '</div><div id="resultbox" role="status" aria-live="polite"></div>';
+
+  document.getElementById("stage").innerHTML = h;
+
+  const ta = document.getElementById("sql");
+  const hl = document.getElementById("hl");
+  const paint = () => { hl.innerHTML = highlight(ta.value); };
+  ta.value = draft; paint();
+  const sync = () => { hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; };
+  /* Keep the highlighted layer lined up with the real text: both layers share
+     the same box, wrap rules and tab width, and the highlighter follows the
+     textarea's scroll after any edit that could change layout. */
+  ta.addEventListener("input", () => { state.drafts[q.id] = ta.value; paint(); requestAnimationFrame(sync); scheduleSave(); });
+  ta.addEventListener("scroll", sync);
+  window.addEventListener("resize", sync);
+  ta.addEventListener("keydown", e => {
+    if((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); doCheck(true); }
+    if(e.key === "Tab"){ e.preventDefault(); const s = ta.selectionStart, en = ta.selectionEnd; ta.value = ta.value.slice(0,s) + "  " + ta.value.slice(en); ta.selectionStart = ta.selectionEnd = s + 2; paint(); }
+  });
+  document.getElementById("btnrun").addEventListener("click", () => doCheck(true));
+  document.getElementById("btnexec").addEventListener("click", () => doExec());
+  document.getElementById("btnclear").addEventListener("click", () => { ta.value = ""; state.drafts[q.id] = ""; paint(); document.getElementById("resultbox").innerHTML = ""; save(); ta.focus(); });
+  document.getElementById("btnhint").addEventListener("click", e => {
+    const b = e.currentTarget; let step = parseInt(b.dataset.step || "0", 10);
+    if(step < q.hint.length){ showHint(q, step); step++; b.dataset.step = String(step); b.textContent = step < q.hint.length ? "Petunjuk lagi" : "Petunjuk habis"; if(step >= q.hint.length) b.disabled = true; }
+  });
+  document.getElementById("btnkey").addEventListener("click", () => showKey(q));
+}
+
+function showHint(q, i){
+  const box = document.getElementById("resultbox");
+  const old = box.querySelector(".hintbox");
+  const div = document.createElement("div");
+  div.className = "result warn hintbox";
+  div.innerHTML = "<h3>Petunjuk " + (i+1) + " dari " + q.hint.length + "</h3><p>" + md(q.hint[i]) + "</p>";
+  if(old) old.replaceWith(div); else box.prepend(div);
+}
+function showKey(q){
+  const okYet = state.progress[q.id] === "ok";
+  const box = document.getElementById("resultbox");
+  const old = box.querySelector(".keybox"); if(old) old.remove();
+  const div = document.createElement("div");
+  div.className = "result keybox" + (okYet ? "" : " warn");
+  div.innerHTML = "<h3>Kunci jawaban</h3><p>" +
+    (okYet ? "Kamu sudah menyelesaikannya sendiri. Bandingkan dengan cara ini." : "Coba dulu sampai menyerah. Setelah membaca, tutup dan tulis ulang dari ingatan.") +
+    "</p><pre>" + esc(q.kunci) + "</pre>";
+  box.prepend(div);
+}
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+function planBlock(got){
+  if(!got || !got.struct) return "";
+  let h = '<div class="tblwrap"><table class="res"><thead><tr><th>Pemeriksaan</th><th>Hasil</th></tr></thead><tbody>';
+  for(const n of got.struct.notes){
+    h += "<tr><td>" + esc(n.idx || n.plan) + '</td><td>' + (n.hit ? "terpenuhi" : "belum") + "</td></tr>";
+  }
+  h += "</tbody></table></div>";
+  const last = got.struct.notes.filter(n => n.text).slice(-1)[0];
+  if(last) h += '<p class="cap">Rencana eksekusi terakhir</p><pre class="plan">' + esc(last.text) + "</pre>";
+  return h;
+}
+
+function paintResult(q, res){
+  const box = document.getElementById("resultbox");
+  const old = box.querySelector(".runbox"); if(old) old.remove();
+  const div = document.createElement("div");
+  div.className = "result runbox";
+  let h = "";
+  if(res.status === "ok"){
+    div.classList.add("ok");
+    h += "<h3>Benar · lolos di dua basis data</h3>";
+    h += "<p>" + (q.verify.kind === "struct" ? "Rencana eksekusinya sekarang memakai indeks yang tepat. Postgres memilih jalan termurah, dan kamu berhasil membuat jalannya tersedia."
+         : q.verify.kind === "script" ? "Skripnya berjalan dan meninggalkan basis data persis seperti semula."
+         : "Hasilnya cocok dengan harapan, dan tetap cocok ketika datanya diubah.") + "</p>";
+    if(q.verify.kind === "struct") h += planBlock(res.got); else h += table(res.got.fields, res.got.rows, "Hasil kamu");
+  }else if(res.status === "plan"){
+    div.classList.add("bad");
+    h += "<h3>Rencananya belum berubah</h3><p>Query pembuktian itu masih memindai seluruh tabel. Bandingkan daftar pemeriksaan di bawah dengan soal.</p>";
+    h += planBlock(res.got);
+  }else if(res.status === "alias"){
+    div.classList.add("warn");
+    h += "<h3>Nilainya benar, nama kolomnya belum</h3><p>Isinya sudah tepat, tetapi kolom yang dihasilkan belum bernama seperti yang diminta soal. Beri nama dengan <code>AS</code>.</p>";
+    h += '<div class="cols">' + (res.sel||[]).map(s=>'<span class="tagcol">'+esc(s)+"</span>").join("") + "</div>";
+    h += table(res.got.fields, res.got.rows, "Hasil kamu");
+  }else if(res.status === "narrow"){
+    div.classList.add("warn");
+    h += "<h3>Benar untuk data ini, salah untuk data lain</h3><p>Query-mu cocok di tabel yang kamu lihat, tetapi meleset ketika isi datanya diubah. Gejala paling umum: ada angka, nama kota, atau tanggal yang ditulis langsung, padahal seharusnya diambil dari kolom.</p>";
+    h += table(res.got.fields, res.got.rows, "Hasilmu di data yang kamu lihat");
+  }else if(res.status === "wrong"){
+    div.classList.add("bad");
+    h += "<h3>Belum cocok</h3><p>" + esc(res.why) + "</p>";
+    h += table(res.got.fields, res.got.rows, "Hasil kamu");
+    const wc = q.sel || (res.got.fields || []);
+    h += table(wc, res.want, "Harapan");
+  }else if(res.status === "error"){
+    div.classList.add("bad");
+    h += "<h3>Query-nya gagal dijalankan</h3><p>PostgreSQL menolaknya sebelum sempat membandingkan hasil. Pesannya:</p><pre>" + esc(res.error) + "</pre>";
+    h += "<p>Periksa ejaan nama tabel dan kolom, jumlah tanda kurung, serta koma antar kolom. Nama kolom yang benar ada di panel Skema. Ingat bahwa Postgres menuntut kolom di <code>SELECT</code> ikut disebut di <code>GROUP BY</code>.</p>";
+  }else{
+    h += "<h3>Masih kosong</h3><p>Tulis query dulu, lalu tekan Periksa.</p>";
+  }
+  div.innerHTML = h;
+  box.prepend(div);
+  const r = box.querySelector(".runbox"); if(r) r.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+
+async function doCheck(updateProgress){
+  const q = QUESTIONS.find(x => x.id === state.cur);
+  const ta = document.getElementById("sql");
+  const btn = document.getElementById("btnrun");
+  const busy = q.verify.kind === "struct" || q.verify.kind === "script";
+  if(busy){ btn.disabled = true; btn.textContent = "Memeriksa…"; }
+  const res = await check(q, ta ? ta.value : "");
+  btn.disabled = false; btn.textContent = "Periksa";
+  if(updateProgress){
+    if(res.status === "ok"){
+      const first = state.progress[q.id] !== "ok";
+      state.progress[q.id] = "ok";
+      if(first){
+        const L = q.level;
+        if(levelDone(L) && state.unlocked === L && L < LEVELS.length){ state.unlocked = L + 1; toast("Tingkat " + L + " selesai. Tingkat " + (L+1) + " · " + levelNama(L+1) + " terbuka."); }
+        else toast("Tepat. Satu soal selesai.");
+        renderRail();
+      }
+    }else if(res.status !== "empty"){
+      if(state.progress[q.id] !== "ok") state.progress[q.id] = "try";
+      renderRail();
+    }
+  }
+  paintResult(q, res); renderTop(); save();
+}
+
+async function doExec(){
+  const q = QUESTIONS.find(x => x.id === state.cur);
+  const ta = document.getElementById("sql");
+  const box = document.getElementById("resultbox");
+  const old = box.querySelector(".execbox"); if(old) old.remove();
+  const div = document.createElement("div");
+  div.className = "result execbox";
+  let h = "<h3>Dijalankan tanpa dinilai</h3>";
+  try{
+    if(q.verify.kind === "script" || q.verify.kind === "struct"){
+      const r = await runAnswer("A", q, ta.value);
+      h += "<p>Skripnya berjalan tanpa galat.</p>";
+      if(r.struct) h += planBlock(r);
+    }else{
+      const r = await runAnswer("A", q, ta.value);
+      h += "<p>Query berjalan. " + (r.rows||[]).length + " baris.</p>" + table(r.fields, r.rows, "Hasil");
+    }
+  }catch(e){ h += "<p>Galat:</p><pre>" + esc((e.message||String(e)).trim()) + "</pre>"; }
+  div.innerHTML = h; box.prepend(div);
+}
+
+let saveTimer = null;
+const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); };
+function select(id, origin){
+  state.cur = id; state.results = {}; save(); renderRail(); renderStage();
+  /* renderStage rebuilds the editor, so focus would be lost. Give it back to
+     the same question button, which still exists in the rebuilt rail. */
+  if(origin){ const again = document.querySelector('[data-q="' + id + '"]'); if(again) again.focus({preventScroll:true}); }
+  else window.scrollTo({top:0, behavior:"smooth"});
+}
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 4200);
+}
+
+/* ----------------------------------------------------------- data panel */
+let previewTable = "pesanan", previewWhich = "A";
+function renderData(){
+  document.getElementById("schema").textContent = BANK.schema;
+  const c = BANK.counts[previewWhich];
+  document.getElementById("rowcounts").textContent = Object.keys(c).map(k => k + " " + c[k]).join(" · ");
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = Object.keys(BANK.headers).map(t => '<button type="button" class="tab' + (t === previewTable ? " on" : "") + '" data-t="' + t + '">' + t + "</button>").join("") +
+    '<button type="button" class="tab" data-swap="1">lihat data ' + (previewWhich === "A" ? "kedua" : "pertama") + "</button>";
+  tabs.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => { previewTable = b.dataset.t; renderData(); }));
+  tabs.querySelector("[data-swap]").addEventListener("click", () => { previewWhich = previewWhich === "A" ? "B" : "A"; renderData(); });
+  const cols = BANK.headers[previewTable], rows = BANK.preview[previewWhich][previewTable];
+  document.getElementById("preview").innerHTML = table(cols, rows, null);
+  document.getElementById("previewcap").textContent = "6 baris pertama dari " + BANK.counts[previewWhich][previewTable] +
+    " baris · " + (previewWhich === "A" ? "data yang kamu kerjakan" : "data uji kedua");
+}
+
+/* ---------------------------------------------------------------- boot */
+async function start(){
+  if(window.__booted) return; window.__booted = true;
+  state = Object.assign(blank(), load() || {});
+  if(!QUESTIONS.some(q => q.id === state.cur)) state.cur = QUESTIONS[0].id;
+  state.drafts = state.drafts || {}; state.progress = state.progress || {}; state.results = {};
+  const msg = document.getElementById("bootmsg");
+  try{
+    const mod = await import(CDN);
+    PGliteCtor = mod.PGlite;
+    const probe = await PGliteCtor.create();
+    const v = await probe.query("SELECT version()");
+    await probe.close();
+    document.getElementById("footverify").textContent =
+      "Bank soal sudah diverifikasi ulang di PostgreSQL native sebelum dimuat ke halaman ini.";
+    msg.textContent = "";
+    renderRail(); renderStage(); renderTop(); renderData();
+  }catch(e){
+    msg.innerHTML = "<b>PostgreSQL tidak bisa disiapkan.</b> " + esc((e.message||String(e)).trim()) +
+      "<br>Muat ulang halaman. Kalau tetap gagal, kemungkinan jaringan memblokir penyedia pustaka.";
+  }
+  try{ window.claude?.hot?.snapshot?.(() => ({state})); }catch(e){}
+  return true;
+}
+
+let resetArmed = false;
+document.getElementById("btnreset").addEventListener("click", () => {
+  const b = document.getElementById("btnreset");
+  if(!resetArmed){ resetArmed = true; b.textContent = "Tekan sekali lagi untuk menghapus"; setTimeout(() => { resetArmed = false; b.textContent = "Ulangi dari awal"; }, 4000); return; }
+  resetArmed = false; b.textContent = "Ulangi dari awal"; state = blank(); save(); renderRail(); renderStage(); renderTop(); toast("Kemajuan dikosongkan.");
+});
+
+const bootPromise = window.claude?.hot?.ready ? window.claude.hot.ready(start) : start();
+
+/* small debug surface, also used by the functional test */
+window.__game = { QUESTIONS, BANK, check, runAnswer, get state(){ return state; }, highlight, ready: bootPromise, get PGliteCtor(){ return PGliteCtor; } };
+</script>

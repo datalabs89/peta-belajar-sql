@@ -1,0 +1,8 @@
+# ignorable build artefacts for the SQL practice game
+_sumber/node/node_modules/
+_sumber/__pycache__/
+_sumber/_*.html
+_sumber/shot-*.png
+_sumber/venv/
+_sumber/probe/
+_sumber/cdprun.mjs

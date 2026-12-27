@@ -2,6 +2,8 @@
 
 Panduan belajar SQL berbahasa Indonesia, dari pemula sampai mahir, dalam satu halaman HTML mandiri.
 
+Bagian dari **DATALABS** — bersama [Latihan SQL](README-game.md) sebagai tempat berlatihnya.
+
 **Buka langsung:** <https://datalabs89.github.io/peta-belajar-sql/> · atau berkas [index.html](index.html) di repo ini.
 
 ## Isi
@@ -20,6 +22,9 @@ Panduan belajar SQL berbahasa Indonesia, dari pemula sampai mahir, dalam satu ha
 
 - `index.html` — halaman panduan (versi yang disajikan GitHub Pages)
 - `peta-belajar-sql.html` — berkas yang sama dengan nama asli; untuk dibuka langsung dari cakram lokal
+- `latihan-sql.html` — **game latihan SQL**: 41 soal, jawaban ditulis sebagai query sungguhan lalu dijalankan di **PostgreSQL** di dalam peramban (PGlite). Lihat [README-game.md](README-game.md)
+- `index-game.html` — game yang sama, untuk disajikan GitHub Pages
+- `_sumber/` — sumber pembangun game (bank soal, kunci jawaban, penguji)
 
 Keduanya berisi konten identik. Halaman tidak punya dependensi luar selain Google Fonts, jadi bisa dibuka tanpa koneksi internet (font jatuh ke sistem).
 
